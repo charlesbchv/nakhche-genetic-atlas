@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GroupSlug {
+  CHECHEN
+  INGUSH
+  TUSHIN
+}
+
+model GeneticGroup {
+  id        Int       @id @default(autoincrement())
+  slug      GroupSlug @unique
+  title     String
+  sourceUrl String
+  flagAsset String?
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  samples   Sample[]
+  runs      ScrapeRun[]
+}
+
+model Sample {
+  id          Int       @id @default(autoincrement())
+  projectCode String
+  participant String?
+  haplogroup  String
+  region      String?
+  markers     Json
+  fetchedAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  group       GeneticGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId     Int
+
+  @@index([groupId])
+  @@index([haplogroup])
+}
+
+model ScrapeRun {
+  id        Int       @id @default(autoincrement())
+  group     GeneticGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId   Int
+  status    ScrapeStatus
+  startedAt DateTime @default(now())
+  finishedAt DateTime?
+  error     String?
+}
+
+enum ScrapeStatus {
+  PENDING
+  SUCCESS
+  FAILURE
+}
