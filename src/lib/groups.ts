@@ -15,7 +15,7 @@ export const GROUPS: GroupDefinition[] = [
     subtitle: "FamilyTreeDNA public Y-DNA project for Chechen participants.",
     sourceUrl:
       "https://www.familytreedna.com/public/Chechen-Noahcho?iframe=ydna-results-overview",
-    flag: "/assets/flags/chechnya.svg"
+    flag: "/assets/flags/chechnya.png"
   },
   {
     slug: "ingush",
@@ -23,7 +23,7 @@ export const GROUPS: GroupDefinition[] = [
     subtitle: "FamilyTreeDNA public Y-DNA project for Ingush participants.",
     sourceUrl:
       "https://www.familytreedna.com/public/ingush?iframe=ydna-results-overview",
-    flag: "/assets/flags/ingushetia.svg"
+    flag: "/assets/flags/ingushetia.png"
   },
   {
     slug: "tushin",

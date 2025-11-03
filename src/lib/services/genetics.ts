@@ -31,6 +31,29 @@ const ensureGroupRecord = async (definition: GroupDefinition) => {
 
 export const ensureSeedData = async () => {
   await Promise.all(GROUPS.map((group) => ensureGroupRecord(group)));
+
+  const groupsNeedingSeed = await prisma.geneticGroup.findMany({
+    select: {
+      slug: true,
+      _count: {
+        select: {
+          samples: true
+        }
+      }
+    }
+  });
+
+  const missingSamples = groupsNeedingSeed
+    .filter((group) => group._count.samples === 0)
+    .map((group) => group.slug.toLowerCase() as GroupSlug);
+
+  for (const slug of missingSamples) {
+    try {
+      await refreshGroupData(slug, { dryRun: false });
+    } catch (error) {
+      console.error(`[seed] Failed to bootstrap data for ${slug}`, error);
+    }
+  }
 };
 
 const recordScrapeRun = async (groupId: number, status: "PENDING" | "SUCCESS" | "FAILURE", error?: string) => {

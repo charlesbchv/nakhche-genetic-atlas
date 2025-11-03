@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import {
   BadgeDelta,
@@ -94,6 +94,7 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
   const [selectedGroup, setSelectedGroup] = useState<GroupSlug>(initialGroup);
   const [refreshing, setRefreshing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [refreshCountdown, setRefreshCountdown] = useState<number | null>(null);
 
   const { data: latestData } = useSWR<GroupResponse>(
     `/api/genetic/${selectedGroup}`,
@@ -117,13 +118,14 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
   const resolvedStats = latestStats ?? initialStats;
 
   const flag = useMemo(
-    () => GROUP_LOOKUP[selectedGroup]?.flag ?? "/assets/flags/chechnya.svg",
+    () => GROUP_LOOKUP[selectedGroup]?.flag ?? "/assets/flags/chechnya.png",
     [selectedGroup]
   );
 
   const markerMatrix = useMemo(() => computeMarkerMatrix(resolvedData), [resolvedData]);
 
   const statsSeries = useMemo(() => toStatsSeries(resolvedStats), [resolvedStats]);
+  const refreshCountdownDisplay = Math.max(refreshCountdown ?? 60, 0);
 
   const handleGroupChange = useCallback(
     (value?: string) => {
@@ -138,6 +140,7 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
 
   const triggerRefresh = useCallback(async () => {
     setRefreshing(true);
+    setRefreshCountdown(60);
     setStatusMessage(null);
     try {
       const response = await fetch("/api/genetic/refresh", {
@@ -161,6 +164,7 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
       setStatusMessage(error instanceof Error ? error.message : "Refresh failed");
     } finally {
       setRefreshing(false);
+      setRefreshCountdown(null);
     }
   }, [selectedGroup]);
 
@@ -168,6 +172,26 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
     statsSeries.length > 0
       ? `Top haplogroup: ${statsSeries[0]?.name} (${statsSeries[0]?.value}%)`
       : "Haplogroup distribution unavailable.";
+
+  useEffect(() => {
+    if (!refreshing) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      setRefreshCountdown((prev) => {
+        if (prev === null) {
+          return prev;
+        }
+        if (prev <= 0) {
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [refreshing]);
 
   return (
     <div className="flex flex-1 flex-col space-y-6">
@@ -201,10 +225,20 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
             disabled={refreshing}
             className={clsx(
               "inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow transition focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1",
-              refreshing && "opacity-70"
+              refreshing && "opacity-80"
             )}
           >
-            {refreshing ? "Refreshing…" : "Refresh Now"}
+            {refreshing ? (
+              <span className="flex items-center gap-3">
+                <span className="relative inline-flex h-9 w-9 items-center justify-center">
+                  <span className="absolute h-full w-full rounded-full border-2 border-white/40 border-t-white/90 opacity-90 animate-spin dark:border-slate-200/40 dark:border-t-slate-50" />
+                  <span className="text-sm font-semibold">{String(refreshCountdownDisplay).padStart(2, "0")}</span>
+                </span>
+                <span>Refreshing…</span>
+              </span>
+            ) : (
+              "Refresh"
+            )}
           </button>
         </div>
       </Flex>

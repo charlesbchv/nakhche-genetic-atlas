@@ -31,3 +31,4 @@ prisma/.env
 
 # VS Code
 .vscode/
+.vercel

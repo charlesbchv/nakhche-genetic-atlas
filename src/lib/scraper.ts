@@ -1,4 +1,6 @@
 import { load } from "cheerio";
+import { spawn } from "node:child_process";
+import path from "node:path";
 import { GROUP_LOOKUP, type GroupDefinition, type GroupSlug } from "./groups";
 import { mockScrape } from "./mocks";
 
@@ -17,6 +19,7 @@ type ScrapeResult = {
 };
 
 const MAX_PAGES = 25;
+const PYTHON_TIMEOUT_MS = 60_000;
 
 const normalizeText = (value: string | undefined | null) =>
   value?.replace(/\s+/g, " ").trim() ?? "";
@@ -129,6 +132,89 @@ const buildPagedUrl = (group: GroupDefinition, page: number) => {
   return url.toString();
 };
 
+const runPythonScraper = async (group: GroupSlug, definition: GroupDefinition) => {
+  const scriptPath = path.join(process.cwd(), "scripts", "scrape_ftdna.py");
+  return await new Promise<ScrapeResult | null>((resolve, reject) => {
+    const child = spawn("python3", [scriptPath, group, definition.sourceUrl], {
+      env: process.env,
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: PYTHON_TIMEOUT_MS
+    });
+
+    let stdout = "";
+    let stderr = "";
+
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+
+    child.on("close", (code, signal) => {
+      if (code === 0) {
+        try {
+          const parsed = JSON.parse(stdout.trim()) as { samples?: unknown[]; fetchedAt?: string };
+          const sanitizedSamples = Array.isArray(parsed.samples)
+            ? parsed.samples
+                .map((raw, index) => {
+                  const sample = raw as Partial<ScrapedSample> & {
+                    markers?: Record<string, string>;
+                  };
+                  const haplogroup = String(sample.haplogroup ?? "").trim();
+                  if (!haplogroup) {
+                    return null;
+                  }
+                  return {
+                    projectCode: String(
+                      sample.projectCode ?? `${group.toUpperCase()}-${index + 1}`
+                    ),
+                    haplogroup,
+                    participant:
+                      sample.participant !== undefined && sample.participant !== null
+                        ? String(sample.participant)
+                        : null,
+                    region:
+                      sample.region !== undefined && sample.region !== null
+                        ? String(sample.region)
+                        : null,
+                    markers:
+                      typeof sample.markers === "object" && sample.markers !== null
+                        ? sample.markers
+                        : {}
+                  };
+                })
+                .filter(Boolean) as ScrapedSample[]
+            : [];
+
+          resolve({
+            group,
+            samples: sanitizedSamples,
+            fetchedAt: parsed.fetchedAt ? new Date(parsed.fetchedAt) : new Date()
+          });
+        } catch (error) {
+          reject(error);
+        }
+        return;
+      }
+
+      if (signal === "SIGTERM" || signal === "SIGKILL") {
+        reject(new Error(`[scraper] Python scraper timed out for ${group}`));
+        return;
+      }
+
+      const message = stderr || `[scraper] Python scraper exited with code ${code}`;
+      reject(new Error(message));
+    });
+  }).catch((error) => {
+    console.error(`[scraper] Python scraper failed for ${group}`, error);
+    return null;
+  });
+};
+
 export const scrapeGroup = async (group: GroupSlug): Promise<ScrapeResult> => {
   const definition = GROUP_LOOKUP[group];
   if (!definition) {
@@ -142,6 +228,14 @@ export const scrapeGroup = async (group: GroupSlug): Promise<ScrapeResult> => {
       ...mock,
       fetchedAt: new Date()
     };
+  }
+
+  const pythonResult = await runPythonScraper(group, definition);
+  if (pythonResult && pythonResult.samples.length > 0) {
+    console.log(
+      `[scraper] python scraper loaded ${pythonResult.samples.length} rows for ${group}`
+    );
+    return pythonResult;
   }
 
   const samples: ScrapedSample[] = [];
@@ -161,8 +255,8 @@ export const scrapeGroup = async (group: GroupSlug): Promise<ScrapeResult> => {
       }
       html = await response.text();
     } catch (error) {
-      if (process.env.NODE_ENV !== "production") {
-        console.warn(`[scraper] falling back to mock data for ${group}:`, error);
+      if (process.env.USE_MOCK_DATA === "true") {
+        console.warn(`[scraper] fetch failed, returning mock data for ${group}`, error);
         const mock = mockScrape(group);
         return {
           ...mock,
