@@ -30,6 +30,8 @@ model Sample {
   id          Int       @id @default(autoincrement())
   projectCode String
   participant String?
+  haplogroupRoot String?
+  paternalAncestor String?
   haplogroup  String
   region      String?
   markers     Json

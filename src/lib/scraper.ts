@@ -8,6 +8,8 @@ type ScrapedSample = {
   projectCode: string;
   haplogroup: string;
   participant?: string | null;
+  paternalAncestor?: string | null;
+  haplogroupRoot?: string | null;
   region?: string | null;
   markers: Record<string, string>;
 };
@@ -26,6 +28,16 @@ const normalizeText = (value: string | undefined | null) =>
 
 const isMarkerColumn = (label: string) =>
   /^([DY][A-Z0-9-]+|Y[-\s]?\d+)/i.test(label) || /\d+/.test(label);
+
+const extractHaplogroupRoot = (value: string) => {
+  const cleaned = value.replace(/\s+/g, "").toUpperCase();
+  const match = cleaned.match(/^([A-Z]+)(\d+)?/);
+  if (!match) {
+    return null;
+  }
+  const [, letters, digits] = match;
+  return `${letters}${digits ?? ""}`;
+};
 
 const parseTable = (html: string, group: GroupDefinition): ScrapedSample[] => {
   const $ = load(html);
@@ -85,13 +97,16 @@ const parseTable = (html: string, group: GroupDefinition): ScrapedSample[] => {
     if (!haplogroup) {
       return;
     }
+    const haplogroupRoot = extractHaplogroupRoot(haplogroup);
 
     const region =
       rowData["Country"] ||
       rowData["Location"] ||
-      rowData["Most Distant Ancestor"] ||
       rowData["Origin"] ||
       undefined;
+
+    const paternalAncestor =
+      rowData["Paternal Ancestor Name"] || rowData["Most Distant Ancestor"] || undefined;
 
     const markers: Record<string, string> = {};
 
@@ -115,7 +130,9 @@ const parseTable = (html: string, group: GroupDefinition): ScrapedSample[] => {
     samples.push({
       projectCode,
       haplogroup,
+      haplogroupRoot,
       participant: participant || null,
+      paternalAncestor: paternalAncestor || null,
       region: region || null,
       markers
     });
@@ -173,9 +190,17 @@ const runPythonScraper = async (group: GroupSlug, definition: GroupDefinition) =
                       sample.projectCode ?? `${group.toUpperCase()}-${index + 1}`
                     ),
                     haplogroup,
+                    haplogroupRoot:
+                      sample.haplogroupRoot !== undefined && sample.haplogroupRoot !== null
+                        ? String(sample.haplogroupRoot)
+                        : extractHaplogroupRoot(haplogroup),
                     participant:
                       sample.participant !== undefined && sample.participant !== null
                         ? String(sample.participant)
+                        : null,
+                    paternalAncestor:
+                      sample.paternalAncestor !== undefined && sample.paternalAncestor !== null
+                        ? String(sample.paternalAncestor)
                         : null,
                     region:
                       sample.region !== undefined && sample.region !== null

@@ -6,6 +6,16 @@ import { GroupSlug as PrismaGroupSlug } from "@prisma/client";
 const toPrismaSlug = (slug: GroupSlug): PrismaGroupSlug =>
   slug.toUpperCase() as PrismaGroupSlug;
 
+const extractHaplogroupRoot = (value: string) => {
+  const cleaned = value.replace(/\s+/g, "").toUpperCase();
+  const match = cleaned.match(/^([A-Z]+)(\d+)?/);
+  if (!match) {
+    return null;
+  }
+  const [, letters, digits] = match;
+  return `${letters}${digits ?? ""}`;
+};
+
 type RefreshOptions = {
   dryRun?: boolean;
 };
@@ -75,7 +85,9 @@ const replaceSamples = async (groupId: number, samples: ScrapeResult["samples"])
         groupId,
         projectCode: sample.projectCode,
         participant: sample.participant,
+        haplogroupRoot: sample.haplogroupRoot ?? extractHaplogroupRoot(sample.haplogroup),
         haplogroup: sample.haplogroup,
+        paternalAncestor: sample.paternalAncestor,
         region: sample.region,
         markers: sample.markers
       }))
@@ -187,7 +199,9 @@ export const getGroupData = async (group: GroupSlug) => {
       id: `${group}-${sample.projectCode}`,
       projectCode: sample.projectCode,
       haplogroup: sample.haplogroup,
+      haplogroupRoot: sample.haplogroupRoot ?? extractHaplogroupRoot(sample.haplogroup),
       participant: sample.participant,
+      paternalAncestor: sample.paternalAncestor,
       region: sample.region,
       markers: sample.markers as Record<string, string>,
       group,

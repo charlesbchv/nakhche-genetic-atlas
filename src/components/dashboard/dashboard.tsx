@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import useSWR from "swr";
 import {
   BadgeDelta,
   BarList,
+  Button,
   Card,
   Flex,
   Grid,
@@ -18,13 +19,14 @@ import {
   TableHeaderCell,
   TableRow,
   Text,
+  TextInput,
   Title,
   DonutChart
 } from "@tremor/react";
 import Image from "next/image";
 import { GROUP_LOOKUP, GROUPS, type GroupSlug } from "@/lib/groups";
 import { clsx } from "clsx";
-import type { GroupResponse, StatsResponse } from "@/types/genetics";
+import type { GeneticSample, GroupResponse, StatsResponse } from "@/types/genetics";
 
 type DashboardProps = {
   initialGroup: GroupSlug;
@@ -90,11 +92,17 @@ const markerIntensity = (value: number, min: number, max: number) => {
   return (value - min) / (max - min);
 };
 
+const PAGE_SIZE_OPTIONS = [30, 60, 90];
+
 export const Dashboard = ({ initialGroup, initialData, initialStats }: DashboardProps) => {
   const [selectedGroup, setSelectedGroup] = useState<GroupSlug>(initialGroup);
   const [refreshing, setRefreshing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [refreshCountdown, setRefreshCountdown] = useState<number | null>(null);
+  const [searchDraft, setSearchDraft] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pageSize, setPageSize] = useState<number>(PAGE_SIZE_OPTIONS[0]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { data: latestData } = useSWR<GroupResponse>(
     `/api/genetic/${selectedGroup}`,
@@ -116,6 +124,40 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
 
   const resolvedData = latestData ?? initialData;
   const resolvedStats = latestStats ?? initialStats;
+  const normalizedSamples = useMemo(() => {
+    const seen = new Map<string, GeneticSample>();
+    resolvedData.samples.forEach((sample) => {
+      if (!seen.has(sample.id)) {
+        seen.set(sample.id, sample);
+      }
+    });
+    return Array.from(seen.values());
+  }, [resolvedData.samples]);
+  const filteredSamples = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return normalizedSamples;
+    }
+    const needle = searchQuery.toLowerCase();
+    return normalizedSamples.filter((sample) => {
+      const candidateFields = [
+        sample.haplogroup,
+        sample.haplogroupRoot ?? "",
+        sample.region ?? "",
+        sample.participant ?? "",
+        sample.paternalAncestor ?? "",
+        sample.projectCode ?? ""
+      ];
+      return candidateFields.some((field) => field.toLowerCase().includes(needle));
+    });
+  }, [normalizedSamples, searchQuery]);
+  const totalPages = Math.max(1, Math.ceil(filteredSamples.length / pageSize));
+  const paginatedSamples = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredSamples.slice(start, start + pageSize);
+  }, [filteredSamples, currentPage, pageSize]);
+  const startIndex = filteredSamples.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const endIndex =
+    filteredSamples.length === 0 ? 0 : Math.min(filteredSamples.length, currentPage * pageSize);
 
   const flag = useMemo(
     () => GROUP_LOOKUP[selectedGroup]?.flag ?? "/assets/flags/chechnya.png",
@@ -193,6 +235,16 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
     return () => window.clearInterval(interval);
   }, [refreshing]);
 
+  useEffect(() => {
+    setSearchDraft("");
+    setSearchQuery("");
+    setCurrentPage(1);
+  }, [selectedGroup]);
+
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, totalPages));
+  }, [filteredSamples.length, pageSize, totalPages]);
+
   return (
     <div className="flex flex-1 flex-col space-y-6">
       <Flex justifyContent="between" alignItems="center">
@@ -249,35 +301,41 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
         </Card>
       )}
 
-      <Grid numItemsMd={2} className="gap-6">
-        <Card className="col-span-1">
-          <Title>Haplogroup Distribution</Title>
-          <Text>{distributionCopy}</Text>
-          <DonutChart
-            className="mt-6"
-            data={statsSeries}
-            index="name"
-            category="value"
-            valueFormatter={(number: number) => `${number}%`}
-            colors={["blue", "cyan", "violet", "indigo", "emerald", "rose"]}
-            noDataText="No haplogroup data available."
-          />
-        </Card>
-
-        <Card className="col-span-1">
-          <Title>Frequency Highlights</Title>
-          <Text>Leading haplogroups by representation.</Text>
-          <div className="mt-6">
-            <BarList
-              data={statsSeries.map((item) => ({
-                name: item.name,
-                value: item.value
-              }))}
-              valueFormatter={(value: number) => `${value}%`}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-blue-50/60 to-slate-100 p-6 shadow-xl shadow-slate-200/60 dark:border-slate-800/70 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+        <div className="absolute -left-32 top-6 h-72 w-72 rounded-full bg-sky-200/60 blur-3xl dark:bg-sky-500/20" />
+        <div className="absolute -bottom-32 right-[-120px] h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl dark:bg-indigo-500/20" />
+        <div className="relative grid gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-white/70 bg-white/80 p-6 shadow-lg backdrop-blur dark:border-slate-800/70 dark:bg-slate-900/70">
+            <Title className="text-slate-900 dark:text-white">Haplogroup Distribution</Title>
+            <Text className="text-slate-600 dark:text-slate-300">{distributionCopy}</Text>
+            <DonutChart
+              className="mt-6"
+              data={statsSeries}
+              index="name"
+              category="value"
+              valueFormatter={(number: number) => `${number}%`}
+              colors={["blue", "cyan", "violet", "indigo", "emerald", "rose"]}
+              noDataText="No haplogroup data available."
             />
           </div>
-        </Card>
-      </Grid>
+          <div className="rounded-2xl border border-white/70 bg-white/80 p-6 shadow-lg backdrop-blur dark:border-slate-800/70 dark:bg-slate-900/70">
+            <Title className="text-slate-900 dark:text-white">Frequency Highlights</Title>
+            <Text className="text-slate-600 dark:text-slate-300">
+              Leading haplogroups by representation.
+            </Text>
+            <div className="mt-6">
+              <BarList
+                className="text-slate-800 dark:text-slate-100"
+                data={statsSeries.map((item) => ({
+                  name: item.name,
+                  value: item.value
+                }))}
+                valueFormatter={(value: number) => `${value}%`}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
 
       <Grid numItemsMd={2} className="gap-6">
         <Card className="col-span-1">
@@ -290,21 +348,30 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
             {markerMatrix.length === 0 && <Text>No marker data available.</Text>}
             {markerMatrix.map((marker) => {
               const intensity = markerIntensity(marker.average, marker.min, marker.max);
-              const background = `rgba(37, 99, 235, ${Math.max(0.15, intensity)})`;
+              const lightStart = `rgba(148, 197, 255, ${0.22 + intensity * 0.45})`;
+              const lightEnd = `rgba(59, 130, 246, ${0.3 + intensity * 0.4})`;
+              const darkStart = `rgba(56, 189, 248, ${0.28 + intensity * 0.35})`;
+              const darkEnd = `rgba(37, 99, 235, ${0.38 + intensity * 0.35})`;
+              const markerStyle: CSSProperties = {
+                "--marker-bg-light": `linear-gradient(135deg, ${lightStart} 0%, ${lightEnd} 100%)`,
+                "--marker-bg-dark": `linear-gradient(135deg, ${darkStart} 0%, ${darkEnd} 100%)`,
+                "--marker-border-light": `rgba(148, 163, 184, ${0.35 + intensity * 0.2})`,
+                "--marker-border-dark": `rgba(71, 85, 105, ${0.45 + intensity * 0.2})`
+              };
               return (
                 <div
                   key={marker.marker}
-                  className="rounded-lg border border-slate-200 p-3 text-sm shadow-sm dark:border-slate-800"
-                  style={{ background }}
+                  className="rounded-xl border border-[color:var(--marker-border-light)] bg-[image:var(--marker-bg-light)] p-3 text-sm shadow-sm transition dark:border-[color:var(--marker-border-dark)] dark:bg-[image:var(--marker-bg-dark)]"
+                  style={markerStyle}
                 >
                   <Text className="font-semibold text-slate-900 dark:text-slate-100">
                     {marker.marker}
                   </Text>
-                  <Text className="text-xs text-slate-600 dark:text-slate-300">
+                  <Text className="text-xs text-slate-600 dark:text-slate-200">
                     Avg {marker.average.toFixed(1)}
                   </Text>
                   <BadgeDelta
-                    className="mt-2"
+                    className="mt-2 border border-white/60 bg-white/55 text-slate-700 shadow-sm dark:border-slate-700/70 dark:bg-slate-900/55 dark:text-slate-100"
                     deltaType={marker.average > (marker.min + marker.max) / 2 ? "increase" : "decrease"}
                     size="xs"
                   >
@@ -347,23 +414,102 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
           Participant-level records provide haplogroup classification and regional context. Columns
           adapt to available source data.
         </Text>
+        <form
+          className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSearchQuery(searchDraft.trim());
+            setCurrentPage(1);
+          }}
+        >
+          <TextInput
+            value={searchDraft}
+            onValueChange={setSearchDraft}
+            placeholder="Search by participant, ancestor, haplogroup, or region"
+            className="w-full sm:flex-1"
+          />
+          <div className="flex items-center gap-2">
+            <Button type="submit">Search</Button>
+            {searchQuery && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setSearchDraft("");
+                  setSearchQuery("");
+                  setCurrentPage(1);
+                }}
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+        </form>
+        <Flex className="mt-4 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <Text className="text-sm text-slate-600 dark:text-slate-300">
+            {filteredSamples.length === 0
+              ? "No samples to display."
+              : `Showing ${startIndex}-${endIndex} of ${filteredSamples.length}`}
+          </Text>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              className="w-32"
+              value={pageSize.toString()}
+              onValueChange={(value) => {
+                const parsed = Number(value);
+                if (Number.isFinite(parsed)) {
+                  setPageSize(parsed);
+                  setCurrentPage(1);
+                }
+              }}
+            >
+              {PAGE_SIZE_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option.toString()}>
+                  {option} / page
+                </SelectItem>
+              ))}
+            </Select>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={currentPage === 1 || filteredSamples.length === 0}
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            >
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={currentPage >= totalPages || filteredSamples.length === 0}
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+            >
+              Next
+            </Button>
+          </div>
+        </Flex>
         <div className="mt-6 overflow-x-auto">
           <Table>
             <TableHead>
               <TableRow>
                 <TableHeaderCell>ID</TableHeaderCell>
                 <TableHeaderCell>Participant</TableHeaderCell>
+                <TableHeaderCell>Paternal Ancestor</TableHeaderCell>
                 <TableHeaderCell>Haplogroup</TableHeaderCell>
+                <TableHeaderCell>Haplo Genre</TableHeaderCell>
                 <TableHeaderCell>Region</TableHeaderCell>
                 <TableHeaderCell>Last Updated</TableHeaderCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {resolvedData.samples.map((sample) => (
+              {paginatedSamples.map((sample) => (
                 <TableRow key={sample.id}>
                   <TableCell>{sample.projectCode}</TableCell>
                   <TableCell>{sample.participant ?? "Hidden"}</TableCell>
+                  <TableCell>{sample.paternalAncestor ?? "—"}</TableCell>
                   <TableCell>{sample.haplogroup}</TableCell>
+                  <TableCell>{sample.haplogroupRoot ?? "—"}</TableCell>
                   <TableCell>{sample.region ?? "—"}</TableCell>
                   <TableCell>
                     {new Intl.DateTimeFormat("en", {
@@ -376,9 +522,11 @@ export const Dashboard = ({ initialGroup, initialData, initialStats }: Dashboard
               ))}
             </TableBody>
           </Table>
-          {resolvedData.samples.length === 0 && (
+          {filteredSamples.length === 0 && (
             <div className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-              No samples available for this group yet. Trigger a refresh to populate the dataset.
+              {searchQuery
+                ? "No samples match your search."
+                : "No samples available for this group yet. Trigger a refresh to populate the dataset."}
             </div>
           )}
         </div>

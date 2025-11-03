@@ -6,7 +6,9 @@ export type GeneticSample = {
   id: string;
   projectCode: string;
   haplogroup: string;
+  haplogroupRoot?: string | null;
   participant?: string | null;
+  paternalAncestor?: string | null;
   region?: string | null;
   markers: MarkerMap;
   group: GroupSlug;

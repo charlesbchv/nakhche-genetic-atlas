@@ -2,12 +2,13 @@
 import csv
 import io
 import json
+import re
 import sys
 from datetime import datetime, timezone
-from typing import Dict, List
+from typing import Dict, List, Optional
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from urllib.request import Request, urlopen
-from urllib.error import URLError, HTTPError
 
 MARKER_PREFIXES = ("DYS", "Y-", "Y", "DY")
 
@@ -48,6 +49,15 @@ def normalize(value: str) -> str:
     return value.strip()
 
 
+def extract_haplogroup_root(haplogroup: str) -> Optional[str]:
+    token = haplogroup.replace(" ", "").upper()
+    match = re.match(r"([A-Z]+)(\d+)?", token)
+    if not match:
+        return None
+    prefix, digits = match.groups()
+    return f"{prefix}{digits or ''}"
+
+
 def parse_samples(csv_text: str) -> List[Dict]:
     samples: List[Dict] = []
     reader = csv.DictReader(io.StringIO(csv_text))
@@ -62,6 +72,7 @@ def parse_samples(csv_text: str) -> List[Dict]:
 
         if not haplogroup:
             continue
+        haplogroup_root = extract_haplogroup_root(haplogroup)
 
         project_code = (
             row.get("Kit Number")
@@ -80,10 +91,15 @@ def parse_samples(csv_text: str) -> List[Dict]:
             or None
         )
 
+        paternal_ancestor = (
+            row.get("Paternal Ancestor Name")
+            or row.get("Most Distant Ancestor")
+            or None
+        )
+
         region = (
             row.get("Country")
             or row.get("Location")
-            or row.get("Most Distant Ancestor")
             or row.get("Origin")
             or None
         )
@@ -99,7 +115,9 @@ def parse_samples(csv_text: str) -> List[Dict]:
             {
                 "projectCode": normalize(project_code or ""),
                 "haplogroup": haplogroup,
+                "haplogroupRoot": haplogroup_root,
                 "participant": normalize(participant) if participant else None,
+                "paternalAncestor": normalize(paternal_ancestor) if paternal_ancestor else None,
                 "region": normalize(region) if region else None,
                 "markers": markers,
             }
