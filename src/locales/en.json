@@ -1,0 +1,256 @@
+{
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add",
+    "search": "Search",
+    "clear": "Clear",
+    "loading": "Loading...",
+    "updating": "Updating data…",
+    "retry": "Retry",
+    "tryAgain": "Try again",
+    "backToHome": "Back to Home",
+    "sources": "Sources: FamilyTreeDNA public projects",
+    "version": "Version"
+  },
+  "navigation": {
+    "home": "Home",
+    "atlas": "Atlas",
+    "api": "API",
+    "contact": "Contact",
+    "privacy": "Privacy policy",
+    "legal": "Legal notice",
+    "changelog": "Changelog",
+    "resources": "Resources"
+  },
+  "hero": {
+    "title": "Mapping the Y-DNA lineage of the Nakh peoples",
+    "description": "The Nakh Genetic Atlas gathers and visualizes paternal (Y-DNA) haplogroup data for the Chechen, Ingush, and Tushin peoples, drawn from public FamilyTreeDNA projects. It turns scattered genetic records into a clear picture of how lineages and STR markers are distributed across the region.",
+    "exploreAtlas": "Explore the atlas",
+    "browseApi": "Browse the API"
+  },
+  "features": {
+    "explore": {
+      "title": "Explore lineages",
+      "body": "Browse participant-level Y-DNA records with haplogroup classification, paternal ancestry, and regional context."
+    },
+    "compare": {
+      "title": "Compare the data",
+      "body": "Visualize haplogroup frequencies and averaged STR marker trends across each Nakh project at a glance."
+    },
+    "current": {
+      "title": "Keep it current",
+      "body": "Refresh from public FamilyTreeDNA projects, or import a member CSV export when a project is private."
+    }
+  },
+  "stats": {
+    "groupsTracked": "Groups tracked",
+    "samplesIndexed": "Samples indexed",
+    "topHaplogroup": "Top haplogroup",
+    "lastUpdated": "Last updated",
+    "awaitingSync": "Awaiting first sync"
+  },
+  "dashboard": {
+    "atlasTitle": "The atlas",
+    "atlasDescription": "Live haplogroup distributions, marker trends, and participant records — one project at a time.",
+    "distributionTitle": "Haplogroup Distribution",
+    "distributionUnavailable": "Haplogroup distribution unavailable.",
+    "topHaplogroupLabel": "Top haplogroup: {haplogroup} ({percentage}%)",
+    "noDistributionData": "No haplogroup data available yet.",
+    "highlightsTitle": "Frequency Highlights",
+    "highlightsDescription": "Leading haplogroups by representation.",
+    "trendsTitle": "STR Marker Trends",
+    "trendsDescription": "Averaged marker values across {count} samples. Darker cells indicate higher averages relative to that marker's observed range.",
+    "noMarkerData": "No marker data available.",
+    "avgLabel": "Avg {val}",
+    "rangeLabel": "Range {min}–{max}",
+    "snapshotTitle": "Project Snapshot",
+    "samplesIndexedLabel": "Samples indexed",
+    "updatedLabel": "Updated {date}",
+    "sourceLabel": "Source:",
+    "sourceFtdna": "FamilyTreeDNA public project",
+    "tableTitle": "Individual Samples",
+    "tableDescription": "Participant-level records. Click a row or the edit icon to update details, manage STR markers, or delete records.",
+    "searchPlaceholder": "Search by participant, ancestor, haplogroup, or region",
+    "showingResults": "Showing {start}–{end} of {total}",
+    "noSamples": "No samples to display.",
+    "perPage": "{count} / page",
+    "prev": "Previous",
+    "next": "Next",
+    "colId": "ID",
+    "colParticipant": "Participant",
+    "colPaternalAncestor": "Paternal Ancestor",
+    "colHaplogroup": "Haplogroup",
+    "colHaploRoot": "Haplo Root",
+    "colRegion": "Region",
+    "colLastUpdated": "Last Updated",
+    "colActions": "Actions",
+    "hiddenParticipant": "Hidden",
+    "editSampleTooltip": "Edit Sample",
+    "noSearchMatches": "No samples match your search. Try a broader term or clear the filter.",
+    "noSamplesInGroup": "No samples available for this group yet. Trigger a refresh to populate the dataset.",
+    "unableToLoadData": "Unable to load data",
+    "sourceNotRefreshed": "The source could not be refreshed. Showing the last synced data from {date}.",
+    "addSample": "Add Sample",
+    "import": "Import",
+    "importing": "Importing…",
+    "importTooltip": "Import a CSV or JSON Y-DNA results export",
+    "scrapeHistoryTooltip": "View Scrape Run History",
+    "groupSettingsTooltip": "Group settings",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "refreshSuccess": "Refresh complete — {count} samples synced.",
+    "refreshError": "Refresh failed. Please try again.",
+    "importSuccess": "Imported {count} samples into {title}.",
+    "importError": "Import failed. Check the file format."
+  },
+  "admin": {
+    "sampleModal": {
+      "addTitle": "Add New Genetic Sample",
+      "editTitle": "Edit Sample: {code}",
+      "projectCode": "Project Code / ID",
+      "projectCodePlaceholder": "e.g. 109283",
+      "participant": "Participant",
+      "participantPlaceholder": "e.g. John Doe (Optional)",
+      "paternalAncestor": "Paternal Ancestor",
+      "paternalAncestorPlaceholder": "e.g. Eldest ancestor details",
+      "haplogroup": "Haplogroup",
+      "haplogroupPlaceholder": "e.g. J-L283",
+      "haploRoot": "Haplogroup Root (Optional)",
+      "haploRootPlaceholder": "e.g. J2a (Inferred if empty)",
+      "region": "Region",
+      "regionPlaceholder": "e.g. Chechnya",
+      "strMarkersTitle": "STR Markers",
+      "newMarkerName": "New Marker Name",
+      "newMarkerNamePlaceholder": "e.g. DYS449",
+      "newMarkerValue": "Value",
+      "newMarkerValuePlaceholder": "e.g. 29",
+      "addMarker": "Add",
+      "deleteSample": "Delete Sample",
+      "deleteConfirm": "Are you sure you want to delete this sample?",
+      "createdSuccess": "Sample created successfully.",
+      "updatedSuccess": "Sample updated successfully.",
+      "deletedSuccess": "Sample deleted successfully.",
+      "saveError": "Error saving sample",
+      "deleteError": "Error deleting sample"
+    },
+    "groupModal": {
+      "title": "Edit Group Settings",
+      "titleLabel": "Title",
+      "titleFixed": "The project title is fixed and cannot be changed.",
+      "subtitleLabel": "Subtitle / Description",
+      "sourceUrlLabel": "FamilyTreeDNA Project URL",
+      "flagAssetLabel": "Flag Asset Path",
+      "flagAssetPlaceholder": "e.g. /assets/flags/chechnya.png",
+      "updatedSuccess": "Group details updated successfully.",
+      "updateError": "Error updating group"
+    },
+    "logsModal": {
+      "title": "Scrape Run History Audit Logs",
+      "noLogs": "No scrape runs logged for this group.",
+      "started": "Started:",
+      "finished": "Finished:",
+      "error": "Error:",
+      "statusSuccess": "SUCCESS",
+      "statusFailure": "FAILURE",
+      "statusPending": "PENDING"
+    }
+  },
+  "contact": {
+    "title": "Let's build the future of genetics together",
+    "description": "This atlas is an open, collaborative effort. Whether you want to join the team, contribute code, propose a scientific collaboration, report a bug, or simply share an idea — we'd love to hear from you.",
+    "lookingFor": "Who we're looking for",
+    "profiles": {
+      "developers": "Developers",
+      "geneticists": "Geneticists",
+      "bioinformaticians": "Bioinformaticians",
+      "uxUiDesigners": "UX/UI Designers",
+      "dataScientists": "Data Scientists",
+      "physicians": "Physicians",
+      "students": "Students",
+      "openSource": "Open-source contributors"
+    },
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "Jane Doe",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "Collaboration, bug report, idea…",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Tell us what you have in mind…",
+      "submit": "Contact us"
+    }
+  },
+  "support": {
+    "tag": "Enjoying this project?",
+    "body": "The Nakh Genetic Atlas is built and maintained with genuine passion, on personal time. Every contribution helps cover the servers, keeps the data flowing, and funds new features. If it's useful to you, a coffee goes a long way.",
+    "button": "☕ Buy me a coffee"
+  },
+  "groups": {
+    "chechen": {
+      "title": "Chechen (Noahcho) Project",
+      "subtitle": "FamilyTreeDNA public Y-DNA project for Chechen participants."
+    },
+    "ingush": {
+      "title": "Ingush Project",
+      "subtitle": "FamilyTreeDNA public Y-DNA project for Ingush participants."
+    },
+    "tushin": {
+      "title": "Tushin (Batsbi) Project",
+      "subtitle": "Placeholder for Tushin/Batsbi lineage data pending public dataset availability."
+    }
+  },
+  "site": {
+    "name": "Nakh Genetic Atlas",
+    "description": "An open atlas of the paternal (Y-DNA) lineages of the Chechen, Ingush, and Tushin peoples.",
+    "rights": "© {year} Nakh Genetic Atlas. All rights reserved.",
+    "sourcesFTDNA": "Sources: FamilyTreeDNA public projects"
+  },
+  "apiDocs": {
+    "title": "API Reference",
+    "intro": "Programmatic access to the Nakh Genetic Atlas data. All responses are JSON. Endpoints are prefixed with /api.",
+    "samplesDesc": "Returns the latest samples for a group.",
+    "statsDesc": "Returns haplogroup frequencies as percentages.",
+    "refreshDesc": "Triggers a background scrape. Requires a bearer token if CRON_ACCESS_TOKEN is set. Request body supports optional group and dryRun keys.",
+    "importDesc": "Ingest an operator-provided dataset — for example a member CSV export from a private FamilyTreeDNA project. Send JSON with a group and the file content (CSV or JSON). A non-empty import replaces that group's samples. The dashboard exposes this via the Import button.",
+    "customQuery": "Need raw dumps or integrations? Drop us a note at",
+    "footerSources": "Sources: FamilyTreeDNA public haplogroup projects"
+  },
+  "legal": {
+    "title": "Legal & Privacy",
+    "lastUpdated": "Last updated {date}",
+    "privacyTitle": "Privacy policy",
+    "privacyP1": "The Nakh Genetic Atlas visualizes genetic data drawn from public FamilyTreeDNA projects and from datasets explicitly imported by project members. We do not collect personal data from visitors, set advertising cookies, or track browsing behavior.",
+    "privacyP2": "Genetic records shown here originate from third-party public projects and remain the responsibility of their respective project administrators. If you believe a record should be removed, contact us at",
+    "noticeTitle": "Legal notice",
+    "noticeP1": "Nakh Genetic Atlas is an independent, non-commercial research and educational project. It is not affiliated with, endorsed by, or sponsored by FamilyTreeDNA or Gene by Gene, Ltd.",
+    "noticeP2": "The data is provided \"as is\", without warranty of any kind. Haplogroup classifications and marker values are aggregated from public sources and may contain inaccuracies. This site does not provide medical, genealogical, or legal advice.",
+    "noticeP3": "All trademarks and dataset content belong to their respective owners."
+  },
+  "changelog": {
+    "title": "Changelog",
+    "subtitle": "What's new in the Nakh Genetic Atlas.",
+    "changes": {
+      "redesign": "Redesigned landing page with a classic navbar and a neutral zinc/dark theme.",
+      "dataLayer": "Reliable data layer: client-derived stats, cache invalidation on refresh, and safe scrape handling that never wipes existing data.",
+      "import": "CSV / JSON import for member exports of private FamilyTreeDNA projects.",
+      "provenance": "Honest data provenance: the atlas shows when a source is private or unavailable.",
+      "accessibility": "Accessibility, loading, empty, and error states throughout."
+    }
+  },
+  "errors": {
+    "somethingWentWrong": "Something went wrong",
+    "pageFailed": "The page failed to load. This is usually temporary — try again.",
+    "ref": "Ref: {digest}",
+    "notFoundCode": "404",
+    "pageNotFound": "Page not found",
+    "pageNotFoundDesc": "The page you are looking for doesn't exist or has moved.",
+    "backToAtlas": "Back to the atlas",
+    "loadingAtlas": "Loading the atlas…"
+  }
+}

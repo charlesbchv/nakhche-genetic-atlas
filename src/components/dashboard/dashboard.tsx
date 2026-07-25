@@ -29,6 +29,7 @@ import { GROUP_LOOKUP, GROUPS, type GroupSlug } from "@/lib/groups";
 import { computeHaplogroupDistribution } from "@/lib/stats";
 import { clsx } from "clsx";
 import type { GeneticSample, GroupResponse } from "@/types/genetics";
+import { useLanguage } from "@/components/language-provider";
 
 type DashboardProps = {
   initialGroup: GroupSlug;
@@ -103,17 +104,6 @@ const markerIntensity = (value: number, min: number, max: number) => {
   return (value - min) / (max - min);
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric"
-});
-
-const formatDate = (value: string) => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
-};
-
 const PAGE_SIZE_OPTIONS = [30, 60, 90];
 
 // Commonly used STR markers for quick inputs
@@ -124,6 +114,8 @@ const STANDARD_MARKERS = [
 ];
 
 export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
+  const { t, formatDate, formatNumber } = useLanguage();
+
   const [selectedGroup, setSelectedGroup] = useState<GroupSlug>(initialGroup);
   const [refreshing, setRefreshing] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -180,8 +172,10 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
   const hasData = Boolean(resolvedData && resolvedData.samples.length > 0);
 
   // Dynamic Group Meta
-  const displayTitle = resolvedData?.title ?? GROUP_LOOKUP[selectedGroup]?.title ?? "Group";
-  const displaySubtitle = resolvedData?.description ?? GROUP_LOOKUP[selectedGroup]?.subtitle;
+  const defaultTitleKey = `groups.${selectedGroup}.title`;
+  const defaultSubtitleKey = `groups.${selectedGroup}.subtitle`;
+  const displayTitle = resolvedData?.title ?? t(defaultTitleKey) ?? GROUP_LOOKUP[selectedGroup]?.title ?? "Group";
+  const displaySubtitle = resolvedData?.description ?? t(defaultSubtitleKey) ?? GROUP_LOOKUP[selectedGroup]?.subtitle;
   const displaySourceUrl = resolvedData?.sourceUrl ?? GROUP_LOOKUP[selectedGroup]?.sourceUrl;
   const flag = resolvedData?.flagAsset ?? GROUP_LOOKUP[selectedGroup]?.flag ?? "/assets/flags/chechnya.png";
 
@@ -253,22 +247,22 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(body?.error ?? "Refresh failed. Please try again.");
+        throw new Error(body?.error ?? t("dashboard.refreshError"));
       }
 
       const payload = await response.json();
       await mutate();
       const count = payload.sampleCount ?? payload.totalSampleCount ?? 0;
-      setStatus({ tone: "success", message: `Refresh complete — ${count} samples synced.` });
+      setStatus({ tone: "success", message: t("dashboard.refreshSuccess", { count }) });
     } catch (err) {
       setStatus({
         tone: "error",
-        message: err instanceof Error ? err.message : "Refresh failed. Please try again."
+        message: err instanceof Error ? err.message : t("dashboard.refreshError")
       });
     } finally {
       setRefreshing(false);
     }
-  }, [selectedGroup, mutate]);
+  }, [selectedGroup, mutate, t]);
 
   const handleImportFile = useCallback(
     async (file: File) => {
@@ -284,24 +278,24 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
         });
         if (!response.ok) {
           const body = await response.json().catch(() => null);
-          throw new Error(body?.error ?? "Import failed. Check the file format.");
+          throw new Error(body?.error ?? t("dashboard.importError"));
         }
         const payload = await response.json();
         await mutate();
         setStatus({
           tone: "success",
-          message: `Imported ${payload.count} samples into ${displayTitle}.`
+          message: t("dashboard.importSuccess", { count: payload.count, title: displayTitle })
         });
       } catch (err) {
         setStatus({
           tone: "error",
-          message: err instanceof Error ? err.message : "Import failed. Check the file format."
+          message: err instanceof Error ? err.message : t("dashboard.importError")
         });
       } finally {
         setImporting(false);
       }
     },
-    [selectedGroup, mutate, displayTitle]
+    [selectedGroup, mutate, displayTitle, t]
   );
 
   // Fetch Scrape Runs logs
@@ -372,36 +366,36 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to save sample");
+        throw new Error(data.error || t("admin.sampleModal.saveError"));
       }
 
       await mutate();
       setIsSampleModalOpen(false);
       setStatus({
         tone: "success",
-        message: `Sample ${isEdit ? "updated" : "created"} successfully.`
+        message: isEdit ? t("admin.sampleModal.updatedSuccess") : t("admin.sampleModal.createdSuccess")
       });
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Error saving sample");
+      alert(err instanceof Error ? err.message : t("admin.sampleModal.saveError"));
     }
   };
 
   // Delete Sample
   const handleDeleteSample = async () => {
-    if (!editingSample || !confirm("Are you sure you want to delete this sample?")) return;
+    if (!editingSample || !confirm(t("admin.sampleModal.deleteConfirm"))) return;
     try {
       const res = await fetch(`/api/genetic/samples?id=${editingSample.dbId}`, {
         method: "DELETE"
       });
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to delete sample");
+        throw new Error(data.error || t("admin.sampleModal.deleteError"));
       }
       await mutate();
       setIsSampleModalOpen(false);
-      setStatus({ tone: "success", message: "Sample deleted successfully." });
+      setStatus({ tone: "success", message: t("admin.sampleModal.deletedSuccess") });
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Error deleting sample");
+      alert(err instanceof Error ? err.message : t("admin.sampleModal.deleteError"));
     }
   };
 
@@ -430,13 +424,13 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
       });
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to update group");
+        throw new Error(data.error || t("admin.groupModal.updateError"));
       }
       await mutate();
       setIsGroupModalOpen(false);
-      setStatus({ tone: "success", message: "Group details updated successfully." });
+      setStatus({ tone: "success", message: t("admin.groupModal.updatedSuccess") });
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Error updating group");
+      alert(err instanceof Error ? err.message : t("admin.groupModal.updateError"));
     }
   };
 
@@ -460,8 +454,11 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
 
   const distributionCopy =
     statsSeries.length > 0
-      ? `Top haplogroup: ${statsSeries[0]?.name} (${statsSeries[0]?.value}%)`
-      : "Haplogroup distribution unavailable.";
+      ? t("dashboard.topHaplogroupLabel", {
+          haplogroup: statsSeries[0]?.name,
+          percentage: statsSeries[0]?.value
+        })
+      : t("dashboard.distributionUnavailable");
 
   useEffect(() => {
     if (!status) return;
@@ -484,122 +481,129 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
   return (
     <div className="flex flex-1 flex-col space-y-6">
       {/* Top Banner and Actions */}
-      <Flex justifyContent="between" alignItems="center" className="flex-wrap gap-4">
-        <Flex alignItems="center" className="w-auto space-x-3">
-          <div className="relative group/flag">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex items-start gap-3.5">
+          <div className="relative group/flag shrink-0 mt-1">
             <Image
               src={flag}
               alt=""
-              width={40}
-              height={28}
+              width={44}
+              height={30}
               className="rounded border border-zinc-200 dark:border-zinc-700"
             />
           </div>
-          <div>
-            <Metric>{displayTitle}</Metric>
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                {displayTitle}
+              </h2>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="sr-only" htmlFor="group-select">
+                  Select a group
+                </label>
+                <Select
+                  id="group-select"
+                  value={selectedGroup}
+                  onValueChange={handleGroupChange}
+                  className="w-44"
+                >
+                  {GROUPS.map((group) => (
+                    <SelectItem key={group.slug} value={group.slug}>
+                      {t(`groups.${group.slug}.title`) || group.title}
+                    </SelectItem>
+                  ))}
+                </Select>
+
+                {/* New Sample Button
+                <button
+                  type="button"
+                  onClick={() => openSampleModal(null)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 px-3 text-xs font-medium text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-900"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {t("dashboard.addSample")}
+                </button>
+                */}
+
+                {/* Import File Button */}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,.json,text/csv,application/json"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      handleImportFile(file);
+                    }
+                    event.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={importing || refreshing}
+                  aria-busy={importing}
+                  title={t("dashboard.importTooltip")}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                >
+                  <Upload className={clsx("h-3.5 w-3.5", importing && "animate-pulse")} aria-hidden />
+                  {importing ? t("dashboard.importing") : t("dashboard.import")}
+                </button>
+
+                {/* Scrape History Button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    fetchScrapeRuns();
+                    setIsLogsModalOpen(true);
+                  }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                  title={t("dashboard.scrapeHistoryTooltip")}
+                >
+                  <History className="h-4 w-4" />
+                </button>
+
+                {/* Group Settings Button */}
+                <button
+                  type="button"
+                  onClick={openGroupModal}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                  title={t("dashboard.groupSettingsTooltip")}
+                >
+                  <Settings className="h-4 w-4" />
+                </button>
+
+                {/* Refresh Button */}
+                <button
+                  type="button"
+                  onClick={triggerRefresh}
+                  disabled={refreshing || importing}
+                  aria-busy={refreshing}
+                  className={clsx(
+                    "inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-600 dark:bg-white dark:text-zinc-900 px-3.5 text-xs font-medium text-white shadow-sm transition hover:bg-blue-700 dark:hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-70",
+                    refreshing && "opacity-80"
+                  )}
+                >
+                  <RefreshCw className={clsx("h-3.5 w-3.5", refreshing && "animate-spin")} aria-hidden />
+                  {refreshing ? t("dashboard.refreshing") : t("dashboard.refresh")}
+                </button>
+              </div>
+            </div>
+
             <Text className="text-zinc-600 dark:text-zinc-300">
               {displaySubtitle}
             </Text>
           </div>
-        </Flex>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {isValidating && !refreshing && (
-            <span className="sr-only" role="status">
-              Updating data…
-            </span>
-          )}
-          <label className="sr-only" htmlFor="group-select">
-            Select a group
-          </label>
-          <Select
-            id="group-select"
-            value={selectedGroup}
-            onValueChange={handleGroupChange}
-            className="w-48"
-          >
-            {GROUPS.map((group) => (
-              <SelectItem key={group.slug} value={group.slug}>
-                {group.title}
-              </SelectItem>
-            ))}
-          </Select>
-
-          {/* New Sample Button */}
-          <button
-            type="button"
-            onClick={() => openSampleModal(null)}
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-emerald-600 hover:bg-emerald-700 px-4 text-sm font-medium text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
-          >
-            <Plus className="h-4 w-4" />
-            Add Sample
-          </button>
-
-          {/* Import File Button */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv,.json,text/csv,application/json"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) {
-                handleImportFile(file);
-              }
-              event.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={importing || refreshing}
-            aria-busy={importing}
-            title="Import a CSV or JSON Y-DNA results export"
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-zinc-900"
-          >
-            <Upload className={clsx("h-4 w-4", importing && "animate-pulse")} aria-hidden />
-            {importing ? "Importing…" : "Import"}
-          </button>
-
-          {/* Scrape History Button */}
-          <button
-            type="button"
-            onClick={() => {
-              fetchScrapeRuns();
-              setIsLogsModalOpen(true);
-            }}
-            className="inline-flex h-10 items-center justify-center p-2 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
-            title="View Scrape Run History"
-          >
-            <History className="h-5 w-5" />
-          </button>
-
-          {/* Group Settings Button */}
-          <button
-            type="button"
-            onClick={openGroupModal}
-            className="inline-flex h-10 items-center justify-center p-2 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
-            title="Group settings"
-          >
-            <Settings className="h-5 w-5" />
-          </button>
-
-          {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={triggerRefresh}
-            disabled={refreshing || importing}
-            aria-busy={refreshing}
-            className={clsx(
-              "inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 dark:bg-white dark:text-zinc-900 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 dark:hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 dark:focus-visible:ring-offset-zinc-900",
-              refreshing && "opacity-80"
-            )}
-          >
-            <RefreshCw className={clsx("h-4 w-4", refreshing && "animate-spin")} aria-hidden />
-            {refreshing ? "Refreshing…" : "Refresh"}
-          </button>
         </div>
-      </Flex>
+
+        {isValidating && !refreshing && (
+          <span className="sr-only" role="status">
+            {t("common.updating")}
+          </span>
+        )}
+      </div>
 
       {/* Action Statuses */}
       <div aria-live="polite">
@@ -628,8 +632,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
         >
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>
-            {resolvedData.lastRun.error ?? "The source could not be refreshed."} Showing the last
-            synced data from {lastUpdated}.
+            {t("dashboard.sourceNotRefreshed", { date: lastUpdated })}
           </span>
         </div>
       )}
@@ -639,12 +642,12 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
           <Flex alignItems="start" className="gap-3">
             <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden />
             <div>
-              <Title className="text-rose-800 dark:text-rose-200">Unable to load data</Title>
+              <Title className="text-rose-800 dark:text-rose-200">{t("dashboard.unableToLoadData")}</Title>
               <Text className="mt-1 text-rose-700 dark:text-rose-300">
                 {error instanceof Error ? error.message : "Something went wrong."}
               </Text>
               <Button className="mt-4" variant="secondary" onClick={() => mutate()}>
-                Retry
+                {t("common.retry")}
               </Button>
             </div>
           </Flex>
@@ -663,7 +666,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
           {/* Charts Row */}
           <Grid numItemsMd={2} className="gap-6">
             <Card>
-              <Title>Haplogroup Distribution</Title>
+              <Title>{t("dashboard.distributionTitle")}</Title>
               <Text>{distributionCopy}</Text>
               <DonutChart
                 className="mt-6"
@@ -672,12 +675,12 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                 category="value"
                 valueFormatter={(number: number) => `${number}%`}
                 colors={["blue", "cyan", "violet", "indigo", "emerald", "rose"]}
-                noDataText="No haplogroup data available yet."
+                noDataText={t("dashboard.noDistributionData")}
               />
             </Card>
             <Card>
-              <Title>Frequency Highlights</Title>
-              <Text>Leading haplogroups by representation.</Text>
+              <Title>{t("dashboard.highlightsTitle")}</Title>
+              <Text>{t("dashboard.highlightsDescription")}</Text>
               <div className="mt-6">
                 {statsSeries.length > 0 ? (
                   <BarList
@@ -686,7 +689,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                   />
                 ) : (
                   <Text className="text-zinc-500 dark:text-zinc-400">
-                    No haplogroup data available yet.
+                    {t("dashboard.noDistributionData")}
                   </Text>
                 )}
               </div>
@@ -696,15 +699,14 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
           {/* STR Trends & Info */}
           <Grid numItemsMd={2} className="gap-6">
             <Card>
-              <Title>STR Marker Trends</Title>
+              <Title>{t("dashboard.trendsTitle")}</Title>
               <Text>
-                Averaged marker values across {sampleSize} samples. Darker cells indicate higher
-                averages relative to that marker&apos;s observed range.
+                {t("dashboard.trendsDescription", { count: sampleSize })}
               </Text>
               <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {markerMatrix.length === 0 && (
                   <Text className="col-span-full text-zinc-500 dark:text-zinc-400">
-                    No marker data available.
+                    {t("dashboard.noMarkerData")}
                   </Text>
                 )}
                 {markerMatrix.map((marker) => {
@@ -729,7 +731,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                         {marker.marker}
                       </Text>
                       <Text className="text-xs text-zinc-700 dark:text-zinc-200">
-                        Avg {marker.average.toFixed(1)}
+                        {t("dashboard.avgLabel", { val: marker.average.toFixed(1) })}
                       </Text>
                       <BadgeDelta
                         className="mt-2"
@@ -738,7 +740,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                         }
                         size="xs"
                       >
-                        Range {marker.min.toFixed(0)}–{marker.max.toFixed(0)}
+                        {t("dashboard.rangeLabel", { min: marker.min.toFixed(0), max: marker.max.toFixed(0) })}
                       </BadgeDelta>
                     </div>
                   );
@@ -747,23 +749,23 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
             </Card>
 
             <Card>
-              <Title>Project Snapshot</Title>
+              <Title>{t("dashboard.snapshotTitle")}</Title>
               <Flex className="mt-4" alignItems="start">
                 <div>
-                  <Metric>{sampleSize}</Metric>
-                  <Text>Samples indexed</Text>
+                  <Metric>{formatNumber(sampleSize)}</Metric>
+                  <Text>{t("dashboard.samplesIndexedLabel")}</Text>
                 </div>
-                <BadgeDelta deltaType="moderateIncrease">Updated {lastUpdated}</BadgeDelta>
+                <BadgeDelta deltaType="moderateIncrease">{t("dashboard.updatedLabel", { date: lastUpdated })}</BadgeDelta>
               </Flex>
               <Text className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-                Source:{" "}
+                {t("dashboard.sourceLabel")}{" "}
                 <a
                   className="text-blue-600 underline hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-100"
                   href={displaySourceUrl}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  FamilyTreeDNA public project
+                  {t("dashboard.sourceFtdna")}
                 </a>
               </Text>
             </Card>
@@ -771,9 +773,9 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
 
           {/* Individual Samples Table */}
           <Card>
-            <Title>Individual Samples</Title>
+            <Title>{t("dashboard.tableTitle")}</Title>
             <Text>
-              Participant-level records. Click a row or the edit icon to update details, manage STR markers, or delete records.
+              {t("dashboard.tableDescription")}
             </Text>
             <form
               className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center"
@@ -785,18 +787,18 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
               role="search"
             >
               <label className="sr-only" htmlFor="sample-search">
-                Search samples
+                {t("common.search")}
               </label>
               <TextInput
                 id="sample-search"
                 icon={Search}
                 value={searchDraft}
                 onValueChange={setSearchDraft}
-                placeholder="Search by participant, ancestor, haplogroup, or region"
+                placeholder={t("dashboard.searchPlaceholder")}
                 className="w-full sm:flex-1"
               />
               <div className="flex items-center gap-2">
-                <Button type="submit">Search</Button>
+                <Button type="submit">{t("common.search")}</Button>
                 {searchQuery && (
                   <Button
                     type="button"
@@ -807,7 +809,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                       setCurrentPage(1);
                     }}
                   >
-                    Clear
+                    {t("common.clear")}
                   </Button>
                 )}
               </div>
@@ -815,8 +817,8 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
             <Flex className="mt-4 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <Text className="text-sm text-zinc-600 dark:text-zinc-300" aria-live="polite">
                 {filteredSamples.length === 0
-                  ? "No samples to display."
-                  : `Showing ${startIndex}–${endIndex} of ${filteredSamples.length}`}
+                  ? t("dashboard.noSamples")
+                  : t("dashboard.showingResults", { start: startIndex, end: endIndex, total: filteredSamples.length })}
               </Text>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="sr-only" htmlFor="page-size">
@@ -836,7 +838,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                 >
                   {PAGE_SIZE_OPTIONS.map((option) => (
                     <SelectItem key={option} value={option.toString()}>
-                      {option} / page
+                      {t("dashboard.perPage", { count: option })}
                     </SelectItem>
                   ))}
                 </Select>
@@ -846,7 +848,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                   disabled={currentPage === 1 || filteredSamples.length === 0}
                   onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                 >
-                  Previous
+                  {t("dashboard.prev")}
                 </Button>
                 <Button
                   type="button"
@@ -854,7 +856,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                   disabled={currentPage >= totalPages || filteredSamples.length === 0}
                   onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                 >
-                  Next
+                  {t("dashboard.next")}
                 </Button>
               </div>
             </Flex>
@@ -863,14 +865,14 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                 <Table>
                   <TableHead>
                     <TableRow>
-                      <TableHeaderCell>ID</TableHeaderCell>
-                      <TableHeaderCell>Participant</TableHeaderCell>
-                      <TableHeaderCell>Paternal Ancestor</TableHeaderCell>
-                      <TableHeaderCell>Haplogroup</TableHeaderCell>
-                      <TableHeaderCell>Haplo Root</TableHeaderCell>
-                      <TableHeaderCell>Region</TableHeaderCell>
-                      <TableHeaderCell>Last Updated</TableHeaderCell>
-                      <TableHeaderCell className="text-right">Actions</TableHeaderCell>
+                      <TableHeaderCell>{t("dashboard.colId")}</TableHeaderCell>
+                      <TableHeaderCell>{t("dashboard.colParticipant")}</TableHeaderCell>
+                      <TableHeaderCell>{t("dashboard.colPaternalAncestor")}</TableHeaderCell>
+                      <TableHeaderCell>{t("dashboard.colHaplogroup")}</TableHeaderCell>
+                      <TableHeaderCell>{t("dashboard.colHaploRoot")}</TableHeaderCell>
+                      <TableHeaderCell>{t("dashboard.colRegion")}</TableHeaderCell>
+                      <TableHeaderCell>{t("dashboard.colLastUpdated")}</TableHeaderCell>
+                      <TableHeaderCell className="text-right">{t("dashboard.colActions")}</TableHeaderCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -881,7 +883,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                         onClick={() => openSampleModal(sample)}
                       >
                         <TableCell className="font-medium text-blue-600 dark:text-zinc-100">{sample.projectCode}</TableCell>
-                        <TableCell>{sample.participant ?? "Hidden"}</TableCell>
+                        <TableCell>{sample.participant ?? t("dashboard.hiddenParticipant")}</TableCell>
                         <TableCell>{sample.paternalAncestor ?? "—"}</TableCell>
                         <TableCell>{sample.haplogroup}</TableCell>
                         <TableCell>{sample.haplogroupRoot ?? "—"}</TableCell>
@@ -892,7 +894,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                             type="button"
                             onClick={() => openSampleModal(sample)}
                             className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-850 dark:hover:text-white transition"
-                            title="Edit Sample"
+                            title={t("dashboard.editSampleTooltip")}
                           >
                             <Edit className="h-4 w-4" />
                           </button>
@@ -905,8 +907,8 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
             ) : (
               <div className="mt-6 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
                 {searchQuery
-                  ? "No samples match your search. Try a broader term or clear the filter."
-                  : "No samples available for this group yet. Trigger a refresh to populate the dataset."}
+                  ? t("dashboard.noSearchMatches")
+                  : t("dashboard.noSamplesInGroup")}
               </div>
             )}
           </Card>
@@ -922,7 +924,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800">
               <h3 className="text-lg font-bold text-zinc-950 dark:text-white">
-                {editingSample ? `Edit Sample: ${editingSample.projectCode}` : "Add New Genetic Sample"}
+                {editingSample ? t("admin.sampleModal.editTitle", { code: editingSample.projectCode }) : t("admin.sampleModal.addTitle")}
               </h3>
               <button
                 type="button"
@@ -938,7 +940,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    Project Code / ID
+                    {t("admin.sampleModal.projectCode")}
                   </label>
                   <input
                     type="text"
@@ -946,36 +948,36 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                     value={sampleProjectCode}
                     onChange={(e) => setSampleProjectCode(e.target.value)}
                     className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder="e.g. 109283"
+                    placeholder={t("admin.sampleModal.projectCodePlaceholder")}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    Participant
+                    {t("admin.sampleModal.participant")}
                   </label>
                   <input
                     type="text"
                     value={sampleParticipant}
                     onChange={(e) => setSampleParticipant(e.target.value)}
                     className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder="e.g. John Doe (Optional)"
+                    placeholder={t("admin.sampleModal.participantPlaceholder")}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    Paternal Ancestor
+                    {t("admin.sampleModal.paternalAncestor")}
                   </label>
                   <input
                     type="text"
                     value={samplePaternalAncestor}
                     onChange={(e) => setSamplePaternalAncestor(e.target.value)}
                     className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder="e.g. Eldest ancestor details"
+                    placeholder={t("admin.sampleModal.paternalAncestorPlaceholder")}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    Haplogroup
+                    {t("admin.sampleModal.haplogroup")}
                   </label>
                   <input
                     type="text"
@@ -983,31 +985,31 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                     value={sampleHaplogroup}
                     onChange={(e) => setSampleHaplogroup(e.target.value)}
                     className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder="e.g. J-L283"
+                    placeholder={t("admin.sampleModal.haplogroupPlaceholder")}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    Haplogroup Root (Optional)
+                    {t("admin.sampleModal.haploRoot")}
                   </label>
                   <input
                     type="text"
                     value={sampleHaploRoot}
                     onChange={(e) => setSampleHaploRoot(e.target.value)}
                     className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder="e.g. J2a (Inferred if empty)"
+                    placeholder={t("admin.sampleModal.haploRootPlaceholder")}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    Region
+                    {t("admin.sampleModal.region")}
                   </label>
                   <input
                     type="text"
                     value={sampleRegion}
                     onChange={(e) => setSampleRegion(e.target.value)}
                     className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder="e.g. Chechnya"
+                    placeholder={t("admin.sampleModal.regionPlaceholder")}
                   />
                 </div>
               </div>
@@ -1015,7 +1017,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
               {/* STR Markers Subsection */}
               <div>
                 <h4 className="text-sm font-bold text-zinc-950 dark:text-white mb-3">
-                  STR Markers
+                  {t("admin.sampleModal.strMarkersTitle")}
                 </h4>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                   {STANDARD_MARKERS.map((marker) => (
@@ -1071,26 +1073,26 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                 <div className="mt-4 flex gap-2 items-end">
                   <div className="flex-1">
                     <label className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      New Marker Name
+                      {t("admin.sampleModal.newMarkerName")}
                     </label>
                     <input
                       type="text"
                       value={customMarkerName}
                       onChange={(e) => setCustomMarkerName(e.target.value)}
                       className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-transparent px-2 py-1 text-xs text-zinc-950 dark:text-white focus:outline-none"
-                      placeholder="e.g. DYS449"
+                      placeholder={t("admin.sampleModal.newMarkerNamePlaceholder")}
                     />
                   </div>
                   <div className="w-24">
                     <label className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      Value
+                      {t("admin.sampleModal.newMarkerValue")}
                     </label>
                     <input
                       type="text"
                       value={customMarkerValue}
                       onChange={(e) => setCustomMarkerValue(e.target.value)}
                       className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-transparent px-2 py-1 text-xs text-zinc-950 dark:text-white focus:outline-none"
-                      placeholder="e.g. 29"
+                      placeholder={t("admin.sampleModal.newMarkerValuePlaceholder")}
                     />
                   </div>
                   <button
@@ -1098,7 +1100,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                     onClick={addCustomMarker}
                     className="inline-flex h-7 items-center bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs px-3 rounded font-medium dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200"
                   >
-                    Add
+                    {t("admin.sampleModal.addMarker")}
                   </button>
                 </div>
               </div>
@@ -1113,7 +1115,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition"
                     >
                       <Trash2 className="h-4 w-4" />
-                      Delete Sample
+                      {t("admin.sampleModal.deleteSample")}
                     </button>
                   )}
                 </div>
@@ -1123,13 +1125,13 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                     onClick={() => setIsSampleModalOpen(false)}
                     className="px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 border border-zinc-200 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800 rounded-md"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-white dark:text-zinc-900 hover:bg-blue-700 dark:hover:bg-zinc-200 rounded-md shadow-sm"
                   >
-                    Save
+                    {t("common.save")}
                   </button>
                 </div>
               </div>
@@ -1146,7 +1148,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
           <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-xl w-full max-w-lg border border-zinc-200 dark:border-zinc-800 flex flex-col">
             <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800">
               <h3 className="text-lg font-bold text-zinc-950 dark:text-white">
-                Edit Group Settings
+                {t("admin.groupModal.title")}
               </h3>
               <button
                 type="button"
@@ -1160,19 +1162,19 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
             <form onSubmit={handleSaveGroup} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                  Title
+                  {t("admin.groupModal.titleLabel")}
                 </label>
                 <p className="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 px-3 py-2 text-sm text-zinc-500 dark:text-zinc-400">
                   {displayTitle}
                 </p>
                 <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
-                  The project title is fixed and cannot be changed.
+                  {t("admin.groupModal.titleFixed")}
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                  Subtitle / Description
+                  {t("admin.groupModal.subtitleLabel")}
                 </label>
                 <textarea
                   rows={3}
@@ -1184,7 +1186,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                  FamilyTreeDNA Project URL
+                  {t("admin.groupModal.sourceUrlLabel")}
                 </label>
                 <input
                   type="url"
@@ -1197,14 +1199,14 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                  Flag Asset Path
+                  {t("admin.groupModal.flagAssetLabel")}
                 </label>
                 <input
                   type="text"
                   value={groupFlagAsset}
                   onChange={(e) => setGroupFlagAsset(e.target.value)}
                   className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                  placeholder="e.g. /assets/flags/chechnya.png"
+                  placeholder={t("admin.groupModal.flagAssetPlaceholder")}
                 />
               </div>
 
@@ -1214,13 +1216,13 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                   onClick={() => setIsGroupModalOpen(false)}
                   className="px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 border border-zinc-200 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800 rounded-md"
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-white dark:text-zinc-900 hover:bg-blue-700 dark:hover:bg-zinc-200 rounded-md shadow-sm"
                 >
-                  Save Changes
+                  {t("common.saveChanges")}
                 </button>
               </div>
             </form>
@@ -1236,7 +1238,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
           <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-xl w-full max-w-xl border border-zinc-200 dark:border-zinc-800 flex flex-col max-h-[80vh]">
             <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800">
               <h3 className="text-lg font-bold text-zinc-950 dark:text-white">
-                Scrape Run History Audit Logs
+                {t("admin.logsModal.title")}
               </h3>
               <button
                 type="button"
@@ -1256,7 +1258,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                 </div>
               ) : scrapeRuns.length === 0 ? (
                 <div className="text-center py-6 text-sm text-zinc-500 dark:text-zinc-400">
-                  No scrape runs logged for this group.
+                  {t("admin.logsModal.noLogs")}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -1277,22 +1279,22 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                             run.status === "PENDING" && "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
                           )}
                         >
-                          {run.status}
+                          {run.status === "SUCCESS" ? t("admin.logsModal.statusSuccess") : run.status === "FAILURE" ? t("admin.logsModal.statusFailure") : t("admin.logsModal.statusPending")}
                         </span>
                       </div>
 
                       <div className="text-xs text-zinc-600 dark:text-zinc-300 space-y-1">
                         <div>
-                          <strong>Started:</strong> {new Date(run.startedAt).toLocaleString()}
+                          <strong>{t("admin.logsModal.started")}</strong> {formatDate(run.startedAt, { dateStyle: "short", timeStyle: "short" })}
                         </div>
                         {run.finishedAt && (
                           <div>
-                            <strong>Finished:</strong> {new Date(run.finishedAt).toLocaleString()}
+                            <strong>{t("admin.logsModal.finished")}</strong> {formatDate(run.finishedAt, { dateStyle: "short", timeStyle: "short" })}
                           </div>
                         )}
                         {run.error && (
                           <div className="mt-2 text-rose-600 dark:text-rose-400 bg-rose-50/50 dark:bg-rose-950/20 p-2 rounded text-xs border border-rose-100 dark:border-rose-900/40">
-                            <strong>Error:</strong> {run.error}
+                            <strong>{t("admin.logsModal.error")}</strong> {run.error}
                           </div>
                         )}
                       </div>
@@ -1308,7 +1310,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                 onClick={() => setIsLogsModalOpen(false)}
                 className="px-4 py-2 text-sm font-medium text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-md"
               >
-                Close
+                {t("common.close")}
               </button>
             </div>
           </div>

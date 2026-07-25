@@ -1,0 +1,256 @@
+{
+  "common": {
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saveChanges": "Änderungen speichern",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "add": "Hinzufügen",
+    "search": "Suchen",
+    "clear": "Löschen",
+    "loading": "Laden...",
+    "updating": "Daten werden aktualisiert…",
+    "retry": "Wiederholen",
+    "tryAgain": "Erneut versuchen",
+    "backToHome": "Zurück zur Startseite",
+    "sources": "Quellen: Öffentliche FamilyTreeDNA-Projekte",
+    "version": "Version"
+  },
+  "navigation": {
+    "home": "Startseite",
+    "atlas": "Atlas",
+    "api": "API",
+    "contact": "Kontakt",
+    "privacy": "Datenschutz",
+    "legal": "Impressum",
+    "changelog": "Änderungsprotokoll",
+    "resources": "Ressourcen"
+  },
+  "hero": {
+    "title": "Kartierung der Y-DNA-Linien der Nachischen Völker",
+    "description": "Der Nakh Genetik-Atlas sammelt und visualisiert väterliche (Y-DNA) Haplogruppendaten der tschetschenischen, inguschetischen und tuschetischen Völker aus öffentlichen FamilyTreeDNA-Projekten. Er verwandelt verstreute genetische Datensätze in ein klares Bild der Verteilung von Linien und STR-Markern.",
+    "exploreAtlas": "Atlas erkunden",
+    "browseApi": "API durchsuchen"
+  },
+  "features": {
+    "explore": {
+      "title": "Stammlinien erkunden",
+      "body": "Durchsuchen Sie Y-DNA-Datensätze auf Teilnehmerebene mit Haplogruppenklassifizierung, väterlicher Abstammung und regionalem Kontext."
+    },
+    "compare": {
+      "title": "Daten vergleichen",
+      "body": "Visualisieren Sie Haplogruppenfrequenzen und durchschnittliche STR-Markertrends für jedes Nakh-Projekt auf einen Blick."
+    },
+    "current": {
+      "title": "Aktuell halten",
+      "body": "Aktualisieren Sie aus öffentlichen FamilyTreeDNA-Projekten oder importieren Sie einen Mitglieder-CSV-Export für private Projekte."
+    }
+  },
+  "stats": {
+    "groupsTracked": "Verfolgte Gruppen",
+    "samplesIndexed": "Indizierte Proben",
+    "topHaplogroup": "Häufigste Haplogruppe",
+    "lastUpdated": "Zuletzt aktualisiert",
+    "awaitingSync": "Wartet auf Synchronisation"
+  },
+  "dashboard": {
+    "atlasTitle": "Der Atlas",
+    "atlasDescription": "Live-Haplogruppenverteilungen, Markertrends und Teilnehmerdatensätze — ein Projekt nach dem anderen.",
+    "distributionTitle": "Haplogruppenverteilung",
+    "distributionUnavailable": "Haplogruppenverteilung nicht verfügbar.",
+    "topHaplogroupLabel": "Häufigste Haplogruppe: {haplogroup} ({percentage}%)",
+    "noDistributionData": "Noch keine Haplogruppendaten verfügbar.",
+    "highlightsTitle": "Häufigkeits-Highlights",
+    "highlightsDescription": "Führende Haplogruppen nach Repräsentation.",
+    "trendsTitle": "STR-Markertrends",
+    "trendsDescription": "Durchschnittliche Markerwerte über {count} Proben. Dunklere Zellen weisen auf höhere Durchschnitte im beobachteten Bereich hin.",
+    "noMarkerData": "Keine Markerdaten verfügbar.",
+    "avgLabel": "Durchschn {val}",
+    "rangeLabel": "Bereich {min}–{max}",
+    "snapshotTitle": "Projektübersicht",
+    "samplesIndexedLabel": "Indizierte Proben",
+    "updatedLabel": "Aktualisiert am {date}",
+    "sourceLabel": "Quelle:",
+    "sourceFtdna": "Öffentliches FamilyTreeDNA-Projekt",
+    "tableTitle": "Einzelne Proben",
+    "tableDescription": "Datensätze auf Teilnehmerebene. Klicken Sie auf eine Zeile oder das Bearbeiten-Symbol, um Details zu aktualisieren oder Proben zu verwalten.",
+    "searchPlaceholder": "Nach Teilnehmer, Vorfahr, Haplogruppe oder Region suchen",
+    "showingResults": "Zeige {start}–{end} von {total}",
+    "noSamples": "Keine Proben anzuzeigen.",
+    "perPage": "{count} / Seite",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "colId": "ID",
+    "colParticipant": "Teilnehmer",
+    "colPaternalAncestor": "Väterlicher Vorfahr",
+    "colHaplogroup": "Haplogruppe",
+    "colHaploRoot": "Haplo-Stamm",
+    "colRegion": "Region",
+    "colLastUpdated": "Zuletzt aktualisiert",
+    "colActions": "Aktionen",
+    "hiddenParticipant": "Verborgen",
+    "editSampleTooltip": "Probe bearbeiten",
+    "noSearchMatches": "Keine Proben entsprechen Ihrer Suche. Versuchen Sie einen breiteren Begriff.",
+    "noSamplesInGroup": "Für diese Gruppe sind noch keine Proben verfügbar. Starten Sie eine Aktualisierung.",
+    "unableToLoadData": "Daten konnten nicht geladen werden",
+    "sourceNotRefreshed": "Die Quelle konnte nicht aktualisiert werden. Es werden die zuletzt synchronisierten Daten vom {date} angezeigt.",
+    "addSample": "Probe hinzufügen",
+    "import": "Importieren",
+    "importing": "Importieren…",
+    "importTooltip": "CSV- oder JSON-Y-DNA-Ergebnisexport importieren",
+    "scrapeHistoryTooltip": "Scrape-Verlauf anzeigen",
+    "groupSettingsTooltip": "Gruppeneinstellungen",
+    "refresh": "Aktualisieren",
+    "refreshing": "Aktualisieren…",
+    "refreshSuccess": "Aktualisierung abgeschlossen — {count} Proben synchronisiert.",
+    "refreshError": "Aktualisierung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "importSuccess": "{count} Proben erfolgreich in {title} importiert.",
+    "importError": "Import fehlgeschlagen. Überprüfen Sie das Dateiformat."
+  },
+  "admin": {
+    "sampleModal": {
+      "addTitle": "Neue genetische Probe hinzufügen",
+      "editTitle": "Probe bearbeiten: {code}",
+      "projectCode": "Projekt-Code / ID",
+      "projectCodePlaceholder": "z. B. 109283",
+      "participant": "Teilnehmer",
+      "participantPlaceholder": "z. B. Max Mustermann (Optional)",
+      "paternalAncestor": "Väterlicher Vorfahr",
+      "paternalAncestorPlaceholder": "z. B. Ältester bekannter Vorfahr",
+      "haplogroup": "Haplogruppe",
+      "haplogroupPlaceholder": "z. B. J-L283",
+      "haploRoot": "Haplogruppen-Stamm (Optional)",
+      "haploRootPlaceholder": "z. B. J2a (abgeleitet falls leer)",
+      "region": "Region",
+      "regionPlaceholder": "z. B. Tschetschenien",
+      "strMarkersTitle": "STR-Marker",
+      "newMarkerName": "Neuer Markername",
+      "newMarkerNamePlaceholder": "z. B. DYS449",
+      "newMarkerValue": "Wert",
+      "newMarkerValuePlaceholder": "z. B. 29",
+      "addMarker": "Hinzufügen",
+      "deleteSample": "Probe löschen",
+      "deleteConfirm": "Möchten Sie diese Probe wirklich löschen?",
+      "createdSuccess": "Probe erfolgreich erstellt.",
+      "updatedSuccess": "Probe erfolgreich aktualisiert.",
+      "deletedSuccess": "Probe erfolgreich gelöscht.",
+      "saveError": "Fehler beim Speichern der Probe",
+      "deleteError": "Fehler beim Löschen der Probe"
+    },
+    "groupModal": {
+      "title": "Gruppeneinstellungen bearbeiten",
+      "titleLabel": "Titel",
+      "titleFixed": "Der Projekttitel ist fest und kann nicht geändert werden.",
+      "subtitleLabel": "Untertitel / Beschreibung",
+      "sourceUrlLabel": "FamilyTreeDNA Projekt-URL",
+      "flagAssetLabel": "Flaggen-Pfad",
+      "flagAssetPlaceholder": "z. B. /assets/flags/chechnya.png",
+      "updatedSuccess": "Gruppendetails erfolgreich aktualisiert.",
+      "updateError": "Fehler beim Aktualisieren der Gruppe"
+    },
+    "logsModal": {
+      "title": "Scrape-Verlauf Audit-Logs",
+      "noLogs": "Keine Scrape-Läufe für diese Gruppe protokolliert.",
+      "started": "Gestartet:",
+      "finished": "Beendet:",
+      "error": "Fehler:",
+      "statusSuccess": "ERFOLG",
+      "statusFailure": "FEHLER",
+      "statusPending": "AUSSTEHEND"
+    }
+  },
+  "contact": {
+    "title": "Lass uns die Zukunft der Genetik gemeinsam gestalten",
+    "description": "Dieser Atlas ist eine offene, kollaborative Initiative. Ob Sie dem Team beitreten, Code beisteuern, eine wissenschaftliche Zusammenarbeit vorschlagen oder eine Idee teilen möchten — wir freuen uns von Ihnen zu hören.",
+    "lookingFor": "Wen wir suchen",
+    "profiles": {
+      "developers": "Entwickler",
+      "geneticists": "Genetiker",
+      "bioinformaticians": "Bioinformatiker",
+      "uxUiDesigners": "UX/UI Designer",
+      "dataScientists": "Datenwissenschaftler",
+      "physicians": "Ärzte",
+      "students": "Studenten",
+      "openSource": "Open-Source-Mitwirkende"
+    },
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "Jane Doe",
+      "emailLabel": "E-Mail",
+      "emailPlaceholder": "sie@beispiel.de",
+      "subjectLabel": "Betreff",
+      "subjectPlaceholder": "Zusammenarbeit, Fehlerbericht, Idee…",
+      "messageLabel": "Nachricht",
+      "messagePlaceholder": "Teilen Sie uns Ihre Gedanken mit…",
+      "submit": "Kontaktieren Sie uns"
+    }
+  },
+  "support": {
+    "tag": "Gefällt Ihnen dieses Projekt?",
+    "body": "Der Nakh Genetik-Atlas wird mit großer Leidenschaft in der Freizeit entwickelt und gepflegt. Jeder Beitrag hilft, die Serverkosten zu decken und neue Funktionen zu entwickeln.",
+    "button": "☕ Einen Kaffee spendieren"
+  },
+  "groups": {
+    "chechen": {
+      "title": "Tschetschenisches (Noahcho) Projekt",
+      "subtitle": "Öffentliches FamilyTreeDNA Y-DNA-Projekt für tschetschenische Teilnehmer."
+    },
+    "ingush": {
+      "title": "Inguschetisches Projekt",
+      "subtitle": "Öffentliches FamilyTreeDNA Y-DNA-Projekt für inguschetische Teilnehmer."
+    },
+    "tushin": {
+      "title": "Tuschetisches (Batsbi) Projekt",
+      "subtitle": "Platzhalter für tuschetische Stammlinien bis zur Verfügbarkeit öffentlicher Daten."
+    }
+  },
+  "site": {
+    "name": "Nakh Genetic Atlas",
+    "description": "Ein offener Atlas der väterlichen (Y-DNA) Linien der tschetschenischen, inguschetischen und tuschetischen Völker.",
+    "rights": "© {year} Nakh Genetic Atlas. Alle Rechte vorbehalten.",
+    "sourcesFTDNA": "Quellen: Öffentliche FamilyTreeDNA-Projekte"
+  },
+  "apiDocs": {
+    "title": "API-Referenz",
+    "intro": "Programmgesteuerter Zugriff auf die Daten des Nakh Genetik-Atlas. Alle Antworten sind im JSON-Format. Endpunkte beginnen mit /api.",
+    "samplesDesc": "Gibt die neuesten Proben für eine Gruppe zurück.",
+    "statsDesc": "Gibt Haplogruppenfrequenzen als Prozentsätze zurück.",
+    "refreshDesc": "Löst einen Hintergrund-Scrape aus. Erfordert ein Bearer-Token, wenn CRON_ACCESS_TOKEN gesetzt ist.",
+    "importDesc": "Importieren Sie einen Datensatz — zum Beispiel einen Mitglieder-CSV-Export aus einem privaten FamilyTreeDNA-Projekt.",
+    "customQuery": "Benötigen Sie Rohdaten oder Integrationen? Schreiben Sie uns an",
+    "footerSources": "Quellen: Öffentliche FamilyTreeDNA-Haplogruppenprojekte"
+  },
+  "legal": {
+    "title": "Rechtliches & Datenschutz",
+    "lastUpdated": "Zuletzt aktualisiert am {date}",
+    "privacyTitle": "Datenschutzerklärung",
+    "privacyP1": "Der Nakh Genetik-Atlas visualisiert genetische Daten aus öffentlichen FamilyTreeDNA-Projekten. Wir erfassen keine personenbezogenen Daten von Besuchern und setzen keine Werbe-Cookies.",
+    "privacyP2": "Genetische Datensätze stammen aus öffentlichen Projekten Dritter. Wenn Sie glauben, dass ein Eintrag entfernt werden sollte, kontaktieren Sie uns unter",
+    "noticeTitle": "Impressum",
+    "noticeP1": "Nakh Genetic Atlas ist ein unabhängiges, nicht-kommerzielles Forschungs- und Bildungsprojekt. Es ist nicht mit FamilyTreeDNA oder Gene by Gene, Ltd. verbunden.",
+    "noticeP2": "Die Daten werden ohne Gewähr zur Verfügung gestellt. Haplogruppenklassifizierungen stammen aus öffentlichen Quellen und können Ungenauigkeiten enthalten.",
+    "noticeP3": "Alle Marken und Datensatzinhalte gehören ihren jeweiligen Eigentümern."
+  },
+  "changelog": {
+    "title": "Änderungsprotokoll",
+    "subtitle": "Was gibt es Neues im Nakh Genetik-Atlas.",
+    "changes": {
+      "redesign": "Neugestaltete Startseite mit klassischer Navigationsleiste und dunklem Design.",
+      "dataLayer": "Zuverlässige Datenschicht: Client-seitige Statistiken und sichere Aktualisierungen.",
+      "import": "CSV / JSON-Import für Mitglieder-Exporte privater FamilyTreeDNA-Projekte.",
+      "provenance": "Ehrliche Herkunft der Daten: Der Atlas zeigt an, wenn eine Quelle privat ist.",
+      "accessibility": "Barrierefreiheit, Lade- und Fehlerzustände im gesamten Projekt."
+    }
+  },
+  "errors": {
+    "somethingWentWrong": "Etwas ist schiefgelaufen",
+    "pageFailed": "Die Seite konnte nicht geladen werden. Dies ist normalerweise vorübergehend — versuchen Sie es erneut.",
+    "ref": "Ref: {digest}",
+    "notFoundCode": "404",
+    "pageNotFound": "Seite nicht gefunden",
+    "pageNotFoundDesc": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "backToAtlas": "Zurück zum Atlas",
+    "loadingAtlas": "Atlas wird geladen…"
+  }
+}

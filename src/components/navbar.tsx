@@ -5,21 +5,19 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import { ThemeToggle } from "@/components/theme-toggle";
-
-type NavLink = {
-  href: string;
-  label: string;
-};
-
-const LINKS: NavLink[] = [
-  { href: "/", label: "Home" },
-  { href: "/#atlas", label: "Atlas" },
-  { href: "/docs/api", label: "API" },
-  { href: "/#contact", label: "Contact" }
-];
+import { LanguageSelector } from "@/components/language-selector";
+import { useLanguage } from "@/components/language-provider";
 
 export const Navbar = () => {
   const pathname = usePathname();
+  const { t } = useLanguage();
+
+  const links = [
+    { href: "/", label: t("navigation.home") },
+    { href: "/#atlas", label: t("navigation.atlas") },
+    { href: "/docs/api", label: t("navigation.api") },
+    { href: "/#contact", label: t("navigation.contact") }
+  ];
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -36,19 +34,19 @@ export const Navbar = () => {
         >
           <Image
             src="/assets/logo/logo.png"
-            alt="Nakh Genetic Atlas"
+            alt={t("site.name")}
             width={48}
             height={48}
             priority
             className="h-12 w-12 rounded-full object-contain dark:bg-white/5"
           />
           <span className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
-            Nakh Genetic Atlas
+            {t("site.name")}
           </span>
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2">
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -62,7 +60,8 @@ export const Navbar = () => {
               {link.label}
             </Link>
           ))}
-          <div className="ml-1 sm:ml-2">
+          <div className="ml-1 flex items-center gap-1.5 sm:ml-2">
+            <LanguageSelector />
             <ThemeToggle />
           </div>
         </nav>

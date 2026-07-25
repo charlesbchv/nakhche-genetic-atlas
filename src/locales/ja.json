@@ -1,0 +1,253 @@
+{
+  "common": {
+    "close": "閉じる",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "saveChanges": "変更を保存",
+    "edit": "編集",
+    "delete": "削除",
+    "add": "追加",
+    "search": "検索",
+    "clear": "クリア",
+    "loading": "読み込み中...",
+    "updating": "データを更新中…",
+    "retry": "再試行",
+    "tryAgain": "もう一度お試しください",
+    "backToHome": "ホームに戻る",
+    "sources": "出典：FamilyTreeDNA公開プロジェクト",
+    "version": "バージョン"
+  },
+  "navigation": {
+    "home": "ホーム",
+    "atlas": "アトラス",
+    "api": "API",
+    "contact": "お問い合わせ",
+    "privacy": "プライバシーポリシー",
+    "legal": "法的通知",
+    "changelog": "変更履歴",
+    "resources": "リソース"
+  },
+  "hero": {
+    "title": "ナフ諸民族のY-DNA系統のマッピング",
+    "description": "ナフ遺伝子アトラスは、公開されているFamilyTreeDNAプロジェクトからチェチェン人、イングーシ人、トゥシン人の父系（Y-DNA）ハプログループデータを収集・可視化します。散在する遺伝子記録を、地域における系統とSTRマーカーの分布の明確な図へと変換します。",
+    "exploreAtlas": "アトラスを探索",
+    "browseApi": "APIを閲覧"
+  },
+  "features": {
+    "explore": {
+      "title": "系統を探索",
+      "body": "ハプログループ分類、父系祖先、地域的文脈を含む参加者レベルのY-DNA記録を閲覧できます。"
+    },
+    "compare": {
+      "title": "データを比較",
+      "body": "各ナフプロジェクトにおけるハプログループ頻度と平均STRマーカートレンドを一目で可視化できます。"
+    },
+    "current": {
+      "title": "最新に保つ",
+      "body": "公開FamilyTreeDNAプロジェクトから更新するか、非公開プロジェクトの場合はメンバーのCSVエクスポートをインポートします。"
+    }
+  },
+  "stats": {
+    "groupsTracked": "追跡グループ数",
+    "samplesIndexed": "インデックス済みサンプル数",
+    "topHaplogroup": "主要ハプログループ",
+    "lastUpdated": "最終更新日時",
+    "awaitingSync": "最初の同期を待機中"
+  },
+  "dashboard": {
+    "atlasTitle": "アトラス",
+    "atlasDescription": "プロジェクトごとにリアルタイムのハプログループ分布、マーカートレンド、参加者記録を表示します。",
+    "distributionTitle": "ハプログループ分布",
+    "distributionUnavailable": "ハプログループ分布は利用できません。",
+    "topHaplogroupLabel": "主要ハプログループ：{haplogroup} ({percentage}%)",
+    "noDistributionData": "ハプログループデータはまだありません。",
+    "highlightsTitle": "頻度ハイライト",
+    "highlightsDescription": "主要なハプログループの割合。",
+    "trendsTitle": "STRマーカートレンド",
+    "trendsDescription": "{count}件のサンプルにおける平均マーカー値。セルが濃いほど、観測範囲内で平均値が高いことを示します。",
+    "noMarkerData": "マーカーデータはありません。",
+    "avgLabel": "平均 {val}",
+    "rangeLabel": "範囲 {min}–{max}",
+    "snapshotTitle": "プロジェクト概要",
+    "samplesIndexedLabel": "インデックス済みサンプル数",
+    "updatedLabel": "更新日：{date}",
+    "sourceLabel": "出典：",
+    "sourceFtdna": "FamilyTreeDNA公開プロジェクト",
+    "tableTitle": "個別サンプル",
+    "tableDescription": "参加者レベルの記録。行または編集アイコンをクリックして、詳細の更新、STRマーカーの管理、記録の削除を行います。",
+    "searchPlaceholder": "参加者、祖先、ハプログループ、地域で検索",
+    "showingResults": "{total}件中 {start}–{end}件を表示",
+    "noSamples": "表示するサンプルがありません。",
+    "perPage": "{count}件 / ページ",
+    "prev": "前へ",
+    "next": "次へ",
+    "colId": "ID",
+    "colParticipant": "参加者",
+    "colPaternalAncestor": "父系祖先",
+    "colHaplogroup": "ハプログループ",
+    "colHaploRoot": "ハプロルート",
+    "colRegion": "地域",
+    "colLastUpdated": "最終更新",
+    "colActions": "操作",
+    "hiddenParticipant": "非公開",
+    "editSampleTooltip": "サンプルを編集",
+    "noSearchMatches": "検索条件に一致するサンプルが見つかりません。",
+    "noSamplesInGroup": "このグループのサンプルはまだありません。データセットを読み込むには更新を実行してください。",
+    "unableToLoadData": "データを読み込めません",
+    "sourceNotRefreshed": "ソースを更新できませんでした。{date} に同期された最新のデータを表示しています。",
+    "addSample": "サンプルを追加",
+    "import": "インポート",
+    "importing": "インポート中…",
+    "importTooltip": "CSVまたはJSON形式のY-DNA結果エクスポートをインポート",
+    "scrapeHistoryTooltip": "取得履歴を表示",
+    "groupSettingsTooltip": "グループ設定",
+    "refresh": "更新",
+    "refreshing": "更新中…",
+    "refreshSuccess": "更新が完了しました — {count}件のサンプルを同期しました。",
+    "refreshError": "更新に失敗しました。もう一度お試しください。",
+    "importSuccess": "{title} に {count}件のサンプルをインポートしました。",
+    "importError": "インポートに失敗しました。ファイル形式を確認してください。"
+  },
+  "admin": {
+    "sampleModal": {
+      "addTitle": "新規遺伝子サンプルを追加",
+      "editTitle": "サンプルを編集：{code}",
+      "projectCode": "プロジェクトコード / ID",
+      "projectCodePlaceholder": "例：109283",
+      "participant": "参加者",
+      "participantPlaceholder": "例：山田 太郎 (任意)",
+      "paternalAncestor": "父系祖先",
+      "paternalAncestorPlaceholder": "例：最古の祖先の詳細",
+      "haplogroup": "ハプログループ",
+      "haplogroupPlaceholder": "例：J-L283",
+      "haploRoot": "ハプログループルート (任意)",
+      "haploRootPlaceholder": "例：J2a (空の場合は推定)",
+      "region": "地域",
+      "regionPlaceholder": "例：チェチェン",
+      "strMarkersTitle": "STRマーカー",
+      "newMarkerName": "新規マーカー名",
+      "newMarkerNamePlaceholder": "例：DYS449",
+      "newMarkerValue": "値",
+      "newMarkerValuePlaceholder": "例：29",
+      "addMarker": "追加",
+      "deleteSample": "サンプルを削除",
+      "deleteConfirm": "このサンプルを本当に削除しますか？",
+      "createdSuccess": "サンプルを正常に作成しました。",
+      "updatedSuccess": "サンプルを正常に更新しました。",
+      "deletedSuccess": "サンプルを正常に削除しました。",
+      "saveError": "サンプルの保存エラー",
+      "deleteError": "サンプルの削除エラー"
+    },
+    "groupModal": {
+      "title": "グループ設定を編集",
+      "titleLabel": "タイトル",
+      "titleFixed": "プロジェクトタイトルは固定されており変更できません。",
+      "subtitleLabel": "サブタイトル / 説明",
+      "sourceUrlLabel": "FamilyTreeDNA プロジェクトURL",
+      "flagAssetLabel": "国旗アセットパス",
+      "flagAssetPlaceholder": "例：/assets/flags/chechnya.png",
+      "updatedSuccess": "グループ詳細を正常に更新しました。",
+      "updateError": "グループ更新エラー"
+    },
+    "logsModal": {
+      "title": "データ取得履歴監査ログ",
+      "noLogs": "このグループの取得ログはありません。",
+      "started": "開始：",
+      "finished": "終了：",
+      "error": "エラー："
+    }
+  },
+  "contact": {
+    "title": "遺伝学の未来を共に築きましょう",
+    "description": "このアトラスはオープンで協調的な取り組みです。チームへの参加、コードの貢献、科学的コラボレーションの提案、バグ報告、アイデアの共有など、皆様からのご連絡をお待ちしております。",
+    "lookingFor": "募集対象",
+    "profiles": {
+      "developers": "開発者",
+      "geneticists": "遺伝学者",
+      "bioinformaticians": "バイオインフォマティシャン",
+      "uxUiDesigners": "UX/UIデザイナー",
+      "dataScientists": "データサイエンティスト",
+      "physicians": "医師",
+      "students": "学生",
+      "openSource": "オープンソース貢献者"
+    },
+    "form": {
+      "nameLabel": "お名前",
+      "namePlaceholder": "山田 太郎",
+      "emailLabel": "メールアドレス",
+      "emailPlaceholder": "you@example.com",
+      "subjectLabel": "件名",
+      "subjectPlaceholder": "コラボレーション、バグ報告、アイデア…",
+      "messageLabel": "メッセージ",
+      "messagePlaceholder": "ご意見やご提案をお聞かせください…",
+      "submit": "送信する"
+    }
+  },
+  "support": {
+    "tag": "このプロジェクトを気に入っていただけましたか？",
+    "body": "ナフ遺伝子アトラスは個人の時間に情熱を持って開発・維持されています。ご支援はサーバー費用のカバー、データの維持、新機能の開発に役立てられます。",
+    "button": "☕ コーヒーを奢る"
+  },
+  "groups": {
+    "chechen": {
+      "title": "チェチェン (Noahcho) プロジェクト",
+      "subtitle": "チェチェン人参加者のためのFamilyTreeDNA公開Y-DNAプロジェクト。"
+    },
+    "ingush": {
+      "title": "イングーシ プロジェクト",
+      "subtitle": "イングーシ人参加者のためのFamilyTreeDNA公開Y-DNAプロジェクト。"
+    },
+    "tushin": {
+      "title": "トゥシン (Batsbi) プロジェクト",
+      "subtitle": "公開データセットの準備が整うまでのトゥシン/バツビ系統のプレースホルダー。"
+    }
+  },
+  "site": {
+    "name": "Nakh Genetic Atlas",
+    "description": "チェチェン人、イングーシ人、トゥシン人の父系（Y-DNA）系統のオープンアトラス。",
+    "rights": "© {year} Nakh Genetic Atlas. All rights reserved.",
+    "sourcesFTDNA": "出典：FamilyTreeDNA公開プロジェクト"
+  },
+  "apiDocs": {
+    "title": "APIリファレンス",
+    "intro": "ナフ遺伝子アトラスデータへのプログラムによるアクセス。すべての応答はJSON形式です。エンドポイントの接頭辞は /api です。",
+    "samplesDesc": "グループの最新サンプルを返します。",
+    "statsDesc": "ハプログループ頻度をパーセンテージで返します。",
+    "refreshDesc": "バックグラウンドでのデータ取得をトリガーします。",
+    "importDesc": "提供されたデータセット（プライベートFamilyTreeDNAプロジェクトのCSVエクスポートなど）を取り込みます。",
+    "customQuery": "生のダンプデータや連携が必要ですか？お気軽にご連絡ください：",
+    "footerSources": "出典：FamilyTreeDNA公開ハプログループプロジェクト"
+  },
+  "legal": {
+    "title": "法的通知とプライバシー",
+    "lastUpdated": "最終更新日：{date}",
+    "privacyTitle": "プライバシーポリシー",
+    "privacyP1": "ナフ遺伝子アトラスは、公開FamilyTreeDNAプロジェクトおよびインポートされたデータセットから取得した遺伝子データを可視化します。個人情報の収集や広告クッキーの使用は行いません。",
+    "privacyP2": "表示される遺伝子記録は第三者の公開プロジェクトに由来します。削除をご希望の場合はご連絡ください：",
+    "noticeTitle": "法的通知",
+    "noticeP1": "Nakh Genetic Atlasは独立した非営利の研究・教育プロジェクトです。FamilyTreeDNAまたはGene by Gene, Ltd.とは提携していません。",
+    "noticeP2": "データは現状のまま提供されます。ハプログループ分類は公開ソースから集計されたものであり、不正確な情報が含まれる場合があります。",
+    "noticeP3": "すべての商標およびデータセットコンテンツはそれぞれの所有者に帰属します。"
+  },
+  "changelog": {
+    "title": "変更履歴",
+    "subtitle": "ナフ遺伝子アトラスの最新情報。",
+    "changes": {
+      "redesign": "クラシックなナビゲーションバーとダークテーマを採用したランディングページ。",
+      "dataLayer": "信頼性の高いデータレイヤー：クライアント統計、キャッシュ無効化、安全なデータ取得。",
+      "import": "非公開FamilyTreeDNAプロジェクトのCSV/JSONインポート機能。",
+      "provenance": "透明性のあるデータソース表示。",
+      "accessibility": "アクセシビリティとエラー処理の改善。"
+    }
+  },
+  "errors": {
+    "somethingWentWrong": "問題が発生しました",
+    "pageFailed": "ページの読み込みに失敗しました。一時的な問題の可能性があります。もう一度お試しください。",
+    "ref": "参照ID: {digest}",
+    "notFoundCode": "404",
+    "pageNotFound": "ページが見つかりません",
+    "pageNotFoundDesc": "お探しのページは存在しないか、移動した可能性があります。",
+    "backToAtlas": "アトラスに戻る",
+    "loadingAtlas": "アトラスを読み込み中…"
+  }
+}
