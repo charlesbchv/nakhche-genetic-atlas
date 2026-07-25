@@ -1,8 +1,10 @@
-import { load } from "cheerio";
-import { spawn } from "node:child_process";
-import path from "node:path";
+import { load, type CheerioAPI, type Cheerio } from "cheerio";
+import type { AnyNode } from "domhandler";
 import { GROUP_LOOKUP, type GroupDefinition, type GroupSlug } from "./groups";
+import { extractHaplogroupRoot, isMarkerColumn } from "./haplogroup";
 import { mockScrape } from "./mocks";
+
+export type ScrapeStatus = "OK" | "PRIVATE" | "EMPTY" | "UNAVAILABLE";
 
 type ScrapedSample = {
   projectCode: string;
@@ -18,122 +20,125 @@ type ScrapeResult = {
   group: GroupSlug;
   samples: ScrapedSample[];
   fetchedAt: Date;
+  status: ScrapeStatus;
+  reason?: string;
 };
 
-const MAX_PAGES = 25;
-const PYTHON_TIMEOUT_MS = 60_000;
+const REQUEST_TIMEOUT_MS = 30_000;
+const USER_AGENT =
+  "Mozilla/5.0 (compatible; NakhGeneticAtlasBot/1.0; +https://nakh-genetic-atlas.example)";
+
+// FamilyTreeDNA renders the public Y-results as an HTML table. Rows that are
+// aggregate statistics (MIN / MODE / …) rather than participants use these
+// labels in the first cell and must be filtered out.
+const STAT_LABELS = new Set([
+  "MIN",
+  "MAX",
+  "MODE",
+  "MEAN",
+  "MEDIAN",
+  "AVERAGE",
+  "COUNT",
+  "STDEV",
+  "RANGE"
+]);
 
 const normalizeText = (value: string | undefined | null) =>
-  value?.replace(/\s+/g, " ").trim() ?? "";
+  value?.replace(/ /g, " ").replace(/\s+/g, " ").trim() ?? "";
 
-const isMarkerColumn = (label: string) =>
-  /^([DY][A-Z0-9-]+|Y[-\s]?\d+)/i.test(label) || /\d+/.test(label);
+const looksLikeKit = (value: string) => /^[A-Z]?\d{3,}$/i.test(value.trim());
 
-const extractHaplogroupRoot = (value: string) => {
-  const cleaned = value.replace(/\s+/g, "").toUpperCase();
-  const match = cleaned.match(/^([A-Z]+)(\d+)?/);
-  if (!match) {
-    return null;
-  }
-  const [, letters, digits] = match;
-  return `${letters}${digits ?? ""}`;
+const isGatedPrivate = (html: string) =>
+  /visible to group members only|members only|pnlHiddenYResults/i.test(html);
+
+const findResultsTable = ($: CheerioAPI): Cheerio<AnyNode> | null => {
+  let match: Cheerio<AnyNode> | null = null;
+  $("table").each((_, el) => {
+    if (match) return;
+    const headers = $(el)
+      .find("th")
+      .map((__, th) => normalizeText($(th).text()))
+      .get();
+    const hasHaplogroup = headers.some((h) => /haplogroup/i.test(h));
+    const hasIdentity = headers.some(
+      (h) => /kit number/i.test(h) || isMarkerColumn(h)
+    );
+    if (hasHaplogroup && hasIdentity) {
+      match = $(el);
+    }
+  });
+  return match;
 };
 
-const parseTable = (html: string, group: GroupDefinition): ScrapedSample[] => {
+export const parseTable = (html: string, group: GroupDefinition): ScrapedSample[] => {
   const $ = load(html);
-  // Assume the primary data table is the first with header row
-  const table = $("table")
-    .filter((_, el) => $(el).find("thead th").length > 0 || $(el).find("tr th").length > 0)
-    .first();
-
-  if (!table || table.length === 0) {
+  const table = findResultsTable($);
+  if (!table) {
     return [];
   }
 
-  const headerCells =
-    table
-      .find("thead th")
-      .map((_, el) => normalizeText($(el).text()))
-      .get() ||
-    table
-      .find("tr")
-      .first()
-      .find("th")
-      .map((_, el) => normalizeText($(el).text()))
-      .get();
+  const headerCells = table
+    .find("th")
+    .map((_, th) => normalizeText($(th).text()))
+    .get();
+
+  const columnIndex = (matcher: RegExp) =>
+    headerCells.findIndex((header) => matcher.test(header));
+
+  const kitCol = columnIndex(/kit number/i);
+  const nameCol = columnIndex(/^name$|participant|surname/i);
+  const ancestorCol = columnIndex(/paternal ancestor|most distant/i);
+  const haploCol = columnIndex(/haplogroup/i);
+  const regionCol = columnIndex(/country|location|origin/i);
+
+  const markerColumns = headerCells
+    .map((header, index) => ({ header, index }))
+    .filter(({ header }) => isMarkerColumn(header));
 
   const samples: ScrapedSample[] = [];
 
-  table.find("tbody tr").each((_, row) => {
+  table.find("tr").each((_, row) => {
     const cells = $(row)
       .find("td")
-      .map((__, el) => normalizeText($(el).text()))
+      .map((__, td) => normalizeText($(td).text()))
       .get();
 
     if (cells.length === 0) {
       return;
     }
 
-    const rowData: Record<string, string> = {};
-    headerCells.forEach((header, index) => {
-      rowData[header || `col_${index}`] = cells[index] ?? "";
-    });
+    const at = (index: number) => (index >= 0 ? cells[index] ?? "" : "");
+    const firstCellLabel = cells[0]?.toUpperCase() ?? "";
+    if (STAT_LABELS.has(firstCellLabel)) {
+      return;
+    }
 
-    const participant =
-      rowData["Name"] ||
-      rowData["Participant Name"] ||
-      rowData["Surname"] ||
-      rowData["Surname, Name"] ||
-      rowData["Participant"] ||
-      undefined;
-
-    const haplogroup =
-      rowData["Haplogroup"] ||
-      rowData["Y-DNA Haplogroup"] ||
-      rowData["Predicted Haplogroup"] ||
-      rowData["Confirmed Haplogroup"] ||
-      "";
-
+    const haplogroup = at(haploCol);
     if (!haplogroup) {
       return;
     }
-    const haplogroupRoot = extractHaplogroupRoot(haplogroup);
 
-    const region =
-      rowData["Country"] ||
-      rowData["Location"] ||
-      rowData["Origin"] ||
-      undefined;
-
-    const paternalAncestor =
-      rowData["Paternal Ancestor Name"] || rowData["Most Distant Ancestor"] || undefined;
+    const kit = at(kitCol);
+    // A real participant row carries a kit id; statistics/summary rows do not.
+    if (kitCol >= 0 && kit && !looksLikeKit(kit)) {
+      return;
+    }
 
     const markers: Record<string, string> = {};
-
-    headerCells.forEach((header, index) => {
-      if (!header) {
-        return;
-      }
-
-      if (isMarkerColumn(header)) {
-        markers[header.replace(/\s+/g, "")] = cells[index] ?? "";
+    markerColumns.forEach(({ header, index }) => {
+      const value = cells[index];
+      if (value) {
+        markers[header.replace(/\s+/g, "")] = value;
       }
     });
 
-    const projectCode =
-      rowData["Kit Number"] ||
-      rowData["Y-DNA"] ||
-      rowData["Member"] ||
-      rowData["ID"] ||
-      `${group.slug.toUpperCase()}-${samples.length + 1}`;
-
     samples.push({
-      projectCode,
+      projectCode: kit || `${group.slug.toUpperCase()}-${samples.length + 1}`,
       haplogroup,
-      haplogroupRoot,
-      participant: participant || null,
-      paternalAncestor: paternalAncestor || null,
-      region: region || null,
+      haplogroupRoot: extractHaplogroupRoot(haplogroup),
+      participant: at(nameCol) || null,
+      paternalAncestor: at(ancestorCol) || null,
+      region: at(regionCol) || null,
       markers
     });
   });
@@ -141,103 +146,21 @@ const parseTable = (html: string, group: GroupDefinition): ScrapedSample[] => {
   return samples;
 };
 
-const buildPagedUrl = (group: GroupDefinition, page: number) => {
-  const url = new URL(group.sourceUrl);
-  if (page > 1) {
-    url.searchParams.set("page", page.toString());
+const fetchHtml = async (url: string): Promise<string> => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html,*/*" },
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+    }
+    return await response.text();
+  } finally {
+    clearTimeout(timeout);
   }
-  return url.toString();
-};
-
-const runPythonScraper = async (group: GroupSlug, definition: GroupDefinition) => {
-  const scriptPath = path.join(process.cwd(), "scripts", "scrape_ftdna.py");
-  return await new Promise<ScrapeResult | null>((resolve, reject) => {
-    const child = spawn("python3", [scriptPath, group, definition.sourceUrl], {
-      env: process.env,
-      stdio: ["ignore", "pipe", "pipe"],
-      timeout: PYTHON_TIMEOUT_MS
-    });
-
-    let stdout = "";
-    let stderr = "";
-
-    child.stdout.setEncoding("utf8");
-    child.stdout.on("data", (chunk) => {
-      stdout += chunk;
-    });
-
-    child.stderr.setEncoding("utf8");
-    child.stderr.on("data", (chunk) => {
-      stderr += chunk;
-    });
-
-    child.on("close", (code, signal) => {
-      if (code === 0) {
-        try {
-          const parsed = JSON.parse(stdout.trim()) as { samples?: unknown[]; fetchedAt?: string };
-          const sanitizedSamples = Array.isArray(parsed.samples)
-            ? parsed.samples
-                .map((raw, index) => {
-                  const sample = raw as Partial<ScrapedSample> & {
-                    markers?: Record<string, string>;
-                  };
-                  const haplogroup = String(sample.haplogroup ?? "").trim();
-                  if (!haplogroup) {
-                    return null;
-                  }
-                  return {
-                    projectCode: String(
-                      sample.projectCode ?? `${group.toUpperCase()}-${index + 1}`
-                    ),
-                    haplogroup,
-                    haplogroupRoot:
-                      sample.haplogroupRoot !== undefined && sample.haplogroupRoot !== null
-                        ? String(sample.haplogroupRoot)
-                        : extractHaplogroupRoot(haplogroup),
-                    participant:
-                      sample.participant !== undefined && sample.participant !== null
-                        ? String(sample.participant)
-                        : null,
-                    paternalAncestor:
-                      sample.paternalAncestor !== undefined && sample.paternalAncestor !== null
-                        ? String(sample.paternalAncestor)
-                        : null,
-                    region:
-                      sample.region !== undefined && sample.region !== null
-                        ? String(sample.region)
-                        : null,
-                    markers:
-                      typeof sample.markers === "object" && sample.markers !== null
-                        ? sample.markers
-                        : {}
-                  };
-                })
-                .filter(Boolean) as ScrapedSample[]
-            : [];
-
-          resolve({
-            group,
-            samples: sanitizedSamples,
-            fetchedAt: parsed.fetchedAt ? new Date(parsed.fetchedAt) : new Date()
-          });
-        } catch (error) {
-          reject(error);
-        }
-        return;
-      }
-
-      if (signal === "SIGTERM" || signal === "SIGKILL") {
-        reject(new Error(`[scraper] Python scraper timed out for ${group}`));
-        return;
-      }
-
-      const message = stderr || `[scraper] Python scraper exited with code ${code}`;
-      reject(new Error(message));
-    });
-  }).catch((error) => {
-    console.error(`[scraper] Python scraper failed for ${group}`, error);
-    return null;
-  });
 };
 
 export const scrapeGroup = async (group: GroupSlug): Promise<ScrapeResult> => {
@@ -249,79 +172,41 @@ export const scrapeGroup = async (group: GroupSlug): Promise<ScrapeResult> => {
   if (process.env.USE_MOCK_DATA === "true") {
     console.log(`[scraper] USE_MOCK_DATA enabled, returning mocks for ${group}`);
     const mock = mockScrape(group);
+    return { ...mock, fetchedAt: new Date(), status: "OK" };
+  }
+
+  let html: string;
+  try {
+    html = await fetchHtml(definition.sourceUrl);
+  } catch (error) {
     return {
-      ...mock,
-      fetchedAt: new Date()
+      group,
+      samples: [],
+      fetchedAt: new Date(),
+      status: "UNAVAILABLE",
+      reason: error instanceof Error ? error.message : "Source request failed"
     };
   }
 
-  const pythonResult = await runPythonScraper(group, definition);
-  if (pythonResult && pythonResult.samples.length > 0) {
-    console.log(
-      `[scraper] python scraper loaded ${pythonResult.samples.length} rows for ${group}`
-    );
-    return pythonResult;
+  if (isGatedPrivate(html)) {
+    return {
+      group,
+      samples: [],
+      fetchedAt: new Date(),
+      status: "PRIVATE",
+      reason: "The FamilyTreeDNA project restricts results to group members."
+    };
   }
 
-  const samples: ScrapedSample[] = [];
-  for (let page = 1; page <= MAX_PAGES; page += 1) {
-    const url = buildPagedUrl(definition, page);
-    let html: string;
-    try {
-      const response = await fetch(url, {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (compatible; NakhGeneticAtlasBot/1.0; +https://nakh-genetic-atlas.example)"
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch ${url}: ${response.statusText}`);
-      }
-      html = await response.text();
-    } catch (error) {
-      if (process.env.USE_MOCK_DATA === "true") {
-        console.warn(`[scraper] fetch failed, returning mock data for ${group}`, error);
-        const mock = mockScrape(group);
-        return {
-          ...mock,
-          fetchedAt: new Date()
-        };
-      }
-      throw error;
-    }
-
-    const pageSamples = parseTable(html, definition);
-    console.log(
-      `[scraper] parsed ${definition.slug} page ${page}: ${pageSamples.length} rows`
-    );
-
-    if (pageSamples.length === 0) {
-      break;
-    }
-
-    samples.push(...pageSamples);
-
-    // Detect pagination controls
-    const $ = load(html);
-    const nextDisabled =
-      $(".pagination .next.disabled").length > 0 ||
-      $(".pagination li.disabled:contains('Next')").length > 0;
-
-    if (nextDisabled) {
-      break;
-    }
-
-    // If we cannot detect next button but the last page delivered fewer than expected rows, stop
-    if (pageSamples.length < 5) {
-      break;
-    }
-  }
+  const samples = parseTable(html, definition);
+  console.log(`[scraper] ${group}: parsed ${samples.length} participant rows`);
 
   return {
     group,
     samples,
-    fetchedAt: new Date()
+    fetchedAt: new Date(),
+    status: samples.length > 0 ? "OK" : "EMPTY",
+    reason: samples.length === 0 ? "No public results table found on the source page." : undefined
   };
 };
 

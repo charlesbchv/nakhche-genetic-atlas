@@ -1,5 +1,6 @@
 import type { ScrapeResult } from "./scraper";
 import type { GroupSlug } from "./groups";
+import { extractHaplogroupRoot } from "./haplogroup";
 
 type MockSample = {
   projectCode: string;
@@ -8,16 +9,6 @@ type MockSample = {
   haplogroupRoot?: string | null;
   region?: string | null;
   markers: Record<string, string>;
-};
-
-const extractHaplogroupRoot = (value: string) => {
-  const cleaned = value.replace(/\s+/g, "").toUpperCase();
-  const match = cleaned.match(/^([A-Z]+)(\d+)?/);
-  if (!match) {
-    return null;
-  }
-  const [, letters, digits] = match;
-  return `${letters}${digits ?? ""}`;
 };
 
 const MOCK_TIMESTAMP = new Date("2025-10-26T04:00:00Z");
@@ -111,7 +102,8 @@ export const mockScrape = (group: GroupSlug): ScrapeResult => ({
     ...sample,
     haplogroupRoot: sample.haplogroupRoot ?? extractHaplogroupRoot(sample.haplogroup)
   })),
-  fetchedAt: MOCK_TIMESTAMP
+  fetchedAt: MOCK_TIMESTAMP,
+  status: "OK"
 });
 
 export type { MockSample };
