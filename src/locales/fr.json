@@ -74,7 +74,7 @@
     "sourceLabel": "Source :",
     "sourceFtdna": "Projet public FamilyTreeDNA",
     "tableTitle": "Échantillons individuels",
-    "tableDescription": "Enregistrements au niveau du participant. Cliquez sur une ligne ou sur l'icône d'édition pour modifier les détails, gérer les marqueurs STR ou supprimer des enregistrements.",
+    "tableDescription": "Enregistrements Y-DNA au niveau des participants.",
     "searchPlaceholder": "Rechercher par participant, ancêtre, haplogroupe ou région",
     "showingResults": "Affichage de {start} à {end} sur {total}",
     "noSamples": "Aucun échantillon à afficher.",
@@ -192,9 +192,13 @@
     "button": "☕ Offrir un café"
   },
   "groups": {
+    "nakhche": {
+      "title": "Atlas génétique Nakhche (Tous les groupes)",
+      "subtitle": "Données Y-DNA combinées couvrant les lignées Tchétchènes, Ingouches, Touchines et Khevseures."
+    },
     "chechen": {
-      "title": "Projet Tchechtchène (Noahcho)",
-      "subtitle": "Projet public Y-DNA FamilyTreeDNA pour les participants tchechtchènes."
+      "title": "Projet Tchétchène (Noahcho)",
+      "subtitle": "Projet public Y-DNA FamilyTreeDNA pour les participants tchétchènes."
     },
     "ingush": {
       "title": "Projet Ingouche",
@@ -202,7 +206,11 @@
     },
     "tushin": {
       "title": "Projet Touchine (Batsbi)",
-      "subtitle": "Données de la lignée Touchine/Batsbi en attente de disponibilité d'un jeu de données public."
+      "subtitle": "Jeu de données de lignée pour les participants Touchines."
+    },
+    "khevsur": {
+      "title": "Projet Khevseure",
+      "subtitle": "Jeu de données de lignée pour les participants Khevseures."
     }
   },
   "site": {

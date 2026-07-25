@@ -74,7 +74,7 @@
     "sourceLabel": "Quelle:",
     "sourceFtdna": "Öffentliches FamilyTreeDNA-Projekt",
     "tableTitle": "Einzelne Proben",
-    "tableDescription": "Datensätze auf Teilnehmerebene. Klicken Sie auf eine Zeile oder das Bearbeiten-Symbol, um Details zu aktualisieren oder Proben zu verwalten.",
+    "tableDescription": "Y-DNA-Datensätze auf Teilnehmerebene.",
     "searchPlaceholder": "Nach Teilnehmer, Vorfahr, Haplogruppe oder Region suchen",
     "showingResults": "Zeige {start}–{end} von {total}",
     "noSamples": "Keine Proben anzuzeigen.",
@@ -192,6 +192,10 @@
     "button": "☕ Einen Kaffee spendieren"
   },
   "groups": {
+    "nakhche": {
+      "title": "Nakhche Genetischer Atlas (Alle Gruppen)",
+      "subtitle": "Kombinierter Y-DNA-Datensatz für tschetschenische, inguschetische, tuschetische und chewsurische Abstammungen."
+    },
     "chechen": {
       "title": "Tschetschenisches (Noahcho) Projekt",
       "subtitle": "Öffentliches FamilyTreeDNA Y-DNA-Projekt für tschetschenische Teilnehmer."
@@ -202,7 +206,11 @@
     },
     "tushin": {
       "title": "Tuschetisches (Batsbi) Projekt",
-      "subtitle": "Platzhalter für tuschetische Stammlinien bis zur Verfügbarkeit öffentlicher Daten."
+      "subtitle": "Abstammungsdatensatz für tuschetische Teilnehmer."
+    },
+    "khevsur": {
+      "title": "Khevsur-Projekt",
+      "subtitle": "Abstammungsdatensatz für Khevsur-Teilnehmer."
     }
   },
   "site": {

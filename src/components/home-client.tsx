@@ -78,14 +78,14 @@ export const HomeClient = ({ initialGroup, initialData }: HomeClientProps) => {
             <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-8">
               {/* Text */}
               <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-                <Image
+                {/* <Image
                   src="/assets/logo/logo.png"
                   alt=""
                   width={88}
                   height={88}
                   priority
                   className="h-20 w-20 rounded-full object-contain"
-                />
+                /> */}
                 <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-5xl dark:text-white">
                   {t("hero.title")}
                 </h1>
@@ -166,29 +166,6 @@ export const HomeClient = ({ initialGroup, initialData }: HomeClientProps) => {
           </div>
         </section>
 
-        {/* Support — buy me a coffee */}
-        <section className="border-t border-zinc-200 dark:border-zinc-800">
-          <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
-            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-              <Coffee className="h-7 w-7" aria-hidden />
-            </span>
-            <h2 className="mt-6 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
-              {t("support.tag")}
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-zinc-600 dark:text-zinc-400">
-              {t("support.body")}
-            </p>
-            <a
-              href={SITE.supportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-amber-400 px-7 text-sm font-semibold text-zinc-900 shadow-sm transition hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
-            >
-              {t("support.button")}
-            </a>
-          </div>
-        </section>
-
         {/* Contact — join the adventure */}
         <section
           id="contact"
@@ -260,6 +237,29 @@ export const HomeClient = ({ initialGroup, initialData }: HomeClientProps) => {
                 <ContactForm />
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Support — buy me a coffee */}
+        <section className="border-t border-zinc-200 dark:border-zinc-800">
+          <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+              <Coffee className="h-7 w-7" aria-hidden />
+            </span>
+            <h2 className="mt-6 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
+              {t("support.tag")}
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-zinc-600 dark:text-zinc-400">
+              {t("support.body")}
+            </p>
+            <a
+              href={SITE.supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-amber-400 px-7 text-sm font-semibold text-zinc-900 shadow-sm transition hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
+            >
+              {t("support.button")}
+            </a>
           </div>
         </section>
       </main>

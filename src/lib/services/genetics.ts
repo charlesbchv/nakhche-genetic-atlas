@@ -87,13 +87,58 @@ const replaceSamples = async (groupId: number, samples: ScrapeResult["samples"])
   ]);
 };
 
+/**
+ * Returns true when the group's sourceUrl points to a valid, scrapable
+ * FamilyTreeDNA project page (i.e. the URL contains a real project name
+ * after "/public/").
+ */
+const hasScrapableSource = (definition: GroupDefinition): boolean => {
+  try {
+    const url = new URL(definition.sourceUrl);
+    // /public/ with nothing after it (or just a trailing slash) means
+    // there's no FTDNA project configured for this group.
+    const segments = url.pathname.replace(/\/+$/, "").split("/");
+    const publicIdx = segments.indexOf("public");
+    return publicIdx >= 0 && publicIdx < segments.length - 1;
+  } catch {
+    return false;
+  }
+};
+
 export const refreshGroupData = async (group: GroupSlug, options: RefreshOptions = {}) => {
   const definition = GROUP_LOOKUP[group];
   if (!definition) {
     throw new Error(`Unknown group: ${group}`);
   }
 
+  if (group === "nakhche") {
+    const childGroups: GroupSlug[] = ["chechen", "ingush", "tushin", "khevsur"];
+    for (const child of childGroups) {
+      await refreshGroupData(child, options).catch((err) => {
+        console.warn(`[refresh] Skipped sub-group ${child}: ${err instanceof Error ? err.message : err}`);
+      });
+    }
+    return {
+      group: "nakhche" as GroupSlug,
+      samples: [],
+      fetchedAt: new Date(),
+      status: "OK" as const
+    };
+  }
+
   await ensureGroupRecord(definition);
+
+  // Skip scraping for groups that don't have a real FTDNA project URL.
+  // Their data is managed exclusively via manual import.
+  if (!hasScrapableSource(definition)) {
+    console.log(`[scraper] ${group}: no scrapable source URL configured — skipping.`);
+    return {
+      group,
+      samples: [],
+      fetchedAt: new Date(),
+      status: "OK" as const
+    };
+  }
 
   const groupRecord = await prisma.geneticGroup.findUniqueOrThrow({
     where: { slug: toPrismaSlug(definition.slug) }
@@ -107,26 +152,28 @@ export const refreshGroupData = async (group: GroupSlug, options: RefreshOptions
       `[scraper] ${group} status=${scrapeResult.status} rows=${scrapeResult.samples.length} (source: ${definition.sourceUrl})`
     );
 
-    // A non-OK scrape (private source, outage, or no results table) must never
-    // overwrite the last known-good dataset. Preserve existing data and report
-    // a precise reason instead of silently blanking the group.
     if (scrapeResult.status !== "OK" || scrapeResult.samples.length === 0) {
       const existing = await prisma.sample.count({ where: { groupId: groupRecord.id } });
       const reason =
         scrapeResult.reason ?? "Source returned no usable results.";
-      if (existing > 0) {
-        await prisma.scrapeRun.update({
-          where: { id: pendingRun.id },
-          data: { status: "FAILURE", error: reason, finishedAt: new Date() }
-        });
-        // Kept existing data — surface why the refresh was a no-op.
-        throw new Error(`${reason} Keeping the last synced data unchanged.`);
-      }
-      // No existing data and nothing to store: record and stop without wiping.
+
       await prisma.scrapeRun.update({
         where: { id: pendingRun.id },
         data: { status: "FAILURE", error: reason, finishedAt: new Date() }
       });
+
+      if (existing > 0) {
+        // Data already exists — keep it intact and return gracefully.
+        console.warn(`[scraper] ${group}: ${reason} Keeping ${existing} existing samples unchanged.`);
+        return {
+          group,
+          samples: [],
+          fetchedAt: new Date(),
+          status: scrapeResult.status
+        };
+      }
+
+      // No existing data either — this is a genuine problem only on first seed.
       throw new Error(reason);
     }
 
@@ -156,7 +203,7 @@ export const refreshGroupData = async (group: GroupSlug, options: RefreshOptions
         error: error instanceof Error ? error.message : "Unknown error",
         finishedAt: new Date()
       }
-    });
+    }).catch(() => { /* run may already be updated above */ });
     throw error;
   }
 };
@@ -164,6 +211,7 @@ export const refreshGroupData = async (group: GroupSlug, options: RefreshOptions
 export const refreshAllGroups = async (options: RefreshOptions = {}) => {
   const results = [];
   for (const group of GROUPS) {
+    if (group.slug === "nakhche") continue;
     const result = await refreshGroupData(group.slug, options).catch((error) => {
       console.error(`Failed to refresh ${group.slug}`, error);
       return null;
@@ -225,6 +273,49 @@ export const getGroupData = async (group: GroupSlug) => {
     throw new Error(`Unknown group: ${group}`);
   }
 
+  if (group === "nakhche") {
+    const allSamples = await prisma.sample.findMany({
+      include: { group: true },
+      orderBy: { updatedAt: "desc" }
+    });
+
+    const runs = await prisma.scrapeRun.findMany({
+      orderBy: { startedAt: "desc" },
+      take: 1
+    });
+    const latestRun = runs[0];
+
+    return {
+      group: "nakhche" as GroupSlug,
+      lastRun: latestRun
+        ? {
+            status: latestRun.status,
+            error: latestRun.error,
+            finishedAt: (latestRun.finishedAt ?? latestRun.startedAt).toISOString()
+          }
+        : null,
+      timestamp: new Date().toISOString(),
+      sampleSize: allSamples.length,
+      title: definition.title,
+      description: definition.subtitle,
+      sourceUrl: definition.sourceUrl,
+      flagAsset: definition.flag,
+      samples: allSamples.map((sample) => ({
+        id: `nakhche-${sample.id}`,
+        dbId: sample.id,
+        projectCode: sample.projectCode,
+        haplogroup: sample.haplogroup,
+        haplogroupRoot: sample.haplogroupRoot ?? extractHaplogroupRoot(sample.haplogroup),
+        participant: sample.participant,
+        paternalAncestor: sample.paternalAncestor,
+        region: sample.region,
+        markers: sample.markers as Record<string, string>,
+        group: (sample.group.slug.toLowerCase() as GroupSlug),
+        updatedAt: sample.updatedAt.toISOString()
+      }))
+    };
+  }
+
   const groupRecord = await prisma.geneticGroup.findUnique({
     where: { slug: toPrismaSlug(definition.slug) },
     include: {
@@ -261,9 +352,6 @@ export const getGroupData = async (group: GroupSlug) => {
     sourceUrl: groupRecord.sourceUrl,
     flagAsset: groupRecord.flagAsset,
     samples: groupRecord.samples.map((sample) => ({
-      // Use the database primary key so every sample has a stable, unique id.
-      // Project codes collide across scraped rows, which previously caused the
-      // client-side dedup to silently drop the majority of samples.
       id: `${group}-${sample.id}`,
       dbId: sample.id,
       projectCode: sample.projectCode,
@@ -283,6 +371,16 @@ export const getGroupStats = async (group: GroupSlug) => {
   const definition = GROUP_LOOKUP[group];
   if (!definition) {
     throw new Error(`Unknown group: ${group}`);
+  }
+
+  if (group === "nakhche") {
+    const allSamples = await prisma.sample.findMany();
+    return {
+      group: "nakhche" as GroupSlug,
+      timestamp: new Date().toISOString(),
+      sampleSize: allSamples.length,
+      haplogroupDistribution: computeHaplogroupDistribution(allSamples)
+    };
   }
 
   const groupRecord = await prisma.geneticGroup.findUnique({

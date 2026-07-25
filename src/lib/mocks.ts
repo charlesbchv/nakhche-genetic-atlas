@@ -14,6 +14,7 @@ type MockSample = {
 const MOCK_TIMESTAMP = new Date("2025-10-26T04:00:00Z");
 
 const MOCK_SAMPLES: Record<GroupSlug, MockSample[]> = {
+  nakhche: [],
   chechen: [
     {
       projectCode: "CH-1023",
@@ -93,17 +94,55 @@ const MOCK_SAMPLES: Record<GroupSlug, MockSample[]> = {
         DYS19: "15"
       }
     }
+  ],
+  khevsur: [
+    {
+      projectCode: "KH-4001",
+      haplogroup: "J2a-M67",
+      haplogroupRoot: "J2",
+      participant: "Gela",
+      region: "Khevsureti",
+      markers: {
+        DYS393: "13",
+        DYS390: "24",
+        DYS19: "15"
+      }
+    },
+    {
+      projectCode: "KH-4002",
+      haplogroup: "G2a-L156",
+      haplogroupRoot: "G2",
+      participant: "Torgva",
+      region: "Shatili",
+      markers: {
+        DYS393: "12",
+        DYS390: "23",
+        DYS19: "14"
+      }
+    }
   ]
 };
 
-export const mockScrape = (group: GroupSlug): ScrapeResult => ({
-  group,
-  samples: (MOCK_SAMPLES[group] ?? []).map((sample) => ({
-    ...sample,
-    haplogroupRoot: sample.haplogroupRoot ?? extractHaplogroupRoot(sample.haplogroup)
-  })),
-  fetchedAt: MOCK_TIMESTAMP,
-  status: "OK"
-});
+export const mockScrape = (group: GroupSlug): ScrapeResult => {
+  const samples =
+    group === "nakhche"
+      ? [
+          ...MOCK_SAMPLES.chechen,
+          ...MOCK_SAMPLES.ingush,
+          ...MOCK_SAMPLES.tushin,
+          ...MOCK_SAMPLES.khevsur
+        ]
+      : MOCK_SAMPLES[group] ?? [];
+
+  return {
+    group,
+    samples: samples.map((sample) => ({
+      ...sample,
+      haplogroupRoot: sample.haplogroupRoot ?? extractHaplogroupRoot(sample.haplogroup)
+    })),
+    fetchedAt: MOCK_TIMESTAMP,
+    status: "OK"
+  };
+};
 
 export type { MockSample };

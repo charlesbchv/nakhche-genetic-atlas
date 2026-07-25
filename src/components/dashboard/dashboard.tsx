@@ -177,7 +177,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
   const displayTitle = resolvedData?.title ?? t(defaultTitleKey) ?? GROUP_LOOKUP[selectedGroup]?.title ?? "Group";
   const displaySubtitle = resolvedData?.description ?? t(defaultSubtitleKey) ?? GROUP_LOOKUP[selectedGroup]?.subtitle;
   const displaySourceUrl = resolvedData?.sourceUrl ?? GROUP_LOOKUP[selectedGroup]?.sourceUrl;
-  const flag = resolvedData?.flagAsset ?? GROUP_LOOKUP[selectedGroup]?.flag ?? "/assets/flags/chechnya.png";
+  const flag = GROUP_LOOKUP[selectedGroup]?.flag ?? resolvedData?.flagAsset ?? "/assets/flags/chechnya.png";
 
   const normalizedSamples = useMemo(() => {
     if (!resolvedData) return [] as GeneticSample[];
@@ -481,9 +481,9 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
   return (
     <div className="flex flex-1 flex-col space-y-6">
       {/* Top Banner and Actions */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="flex items-start gap-3.5">
-          <div className="relative group/flag shrink-0 mt-1">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3.5">
+          <div className="relative group/flag shrink-0">
             <Image
               src={flag}
               alt=""
@@ -492,117 +492,112 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
               className="rounded border border-zinc-200 dark:border-zinc-700"
             />
           </div>
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                {displayTitle}
-              </h2>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="sr-only" htmlFor="group-select">
-                  Select a group
-                </label>
-                <Select
-                  id="group-select"
-                  value={selectedGroup}
-                  onValueChange={handleGroupChange}
-                  className="w-44"
-                >
-                  {GROUPS.map((group) => (
-                    <SelectItem key={group.slug} value={group.slug}>
-                      {t(`groups.${group.slug}.title`) || group.title}
-                    </SelectItem>
-                  ))}
-                </Select>
-
-                {/* New Sample Button
-                <button
-                  type="button"
-                  onClick={() => openSampleModal(null)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 px-3 text-xs font-medium text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-900"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  {t("dashboard.addSample")}
-                </button>
-                */}
-
-                {/* Import File Button */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".csv,.json,text/csv,application/json"
-                  className="hidden"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      handleImportFile(file);
-                    }
-                    event.target.value = "";
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={importing || refreshing}
-                  aria-busy={importing}
-                  title={t("dashboard.importTooltip")}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  <Upload className={clsx("h-3.5 w-3.5", importing && "animate-pulse")} aria-hidden />
-                  {importing ? t("dashboard.importing") : t("dashboard.import")}
-                </button>
-
-                {/* Scrape History Button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    fetchScrapeRuns();
-                    setIsLogsModalOpen(true);
-                  }}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                  title={t("dashboard.scrapeHistoryTooltip")}
-                >
-                  <History className="h-4 w-4" />
-                </button>
-
-                {/* Group Settings Button */}
-                <button
-                  type="button"
-                  onClick={openGroupModal}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                  title={t("dashboard.groupSettingsTooltip")}
-                >
-                  <Settings className="h-4 w-4" />
-                </button>
-
-                {/* Refresh Button */}
-                <button
-                  type="button"
-                  onClick={triggerRefresh}
-                  disabled={refreshing || importing}
-                  aria-busy={refreshing}
-                  className={clsx(
-                    "inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-600 dark:bg-white dark:text-zinc-900 px-3.5 text-xs font-medium text-white shadow-sm transition hover:bg-blue-700 dark:hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-70",
-                    refreshing && "opacity-80"
-                  )}
-                >
-                  <RefreshCw className={clsx("h-3.5 w-3.5", refreshing && "animate-spin")} aria-hidden />
-                  {refreshing ? t("dashboard.refreshing") : t("dashboard.refresh")}
-                </button>
-              </div>
-            </div>
-
+          <div>
+            <Metric>{displayTitle}</Metric>
             <Text className="text-zinc-600 dark:text-zinc-300">
               {displaySubtitle}
             </Text>
           </div>
         </div>
 
-        {isValidating && !refreshing && (
-          <span className="sr-only" role="status">
-            {t("common.updating")}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          {isValidating && !refreshing && (
+            <span className="sr-only" role="status">
+              {t("common.updating")}
+            </span>
+          )}
+          <label className="sr-only" htmlFor="group-select">
+            Select a group
+          </label>
+          <Select
+            id="group-select"
+            value={selectedGroup}
+            onValueChange={handleGroupChange}
+            className="w-44"
+          >
+            {GROUPS.map((group) => (
+              <SelectItem key={group.slug} value={group.slug}>
+                {t(`groups.${group.slug}.title`) || group.title}
+              </SelectItem>
+            ))}
+          </Select>
+
+          {/* New Sample Button
+          <button
+            type="button"
+            onClick={() => openSampleModal(null)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 px-3 text-xs font-medium text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-900"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {t("dashboard.addSample")}
+          </button>
+          */}
+
+          {/* Import File Button */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,.json,text/csv,application/json"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) {
+                handleImportFile(file);
+              }
+              event.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={importing || refreshing}
+            aria-busy={importing}
+            title={t("dashboard.importTooltip")}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            <Upload className={clsx("h-3.5 w-3.5", importing && "animate-pulse")} aria-hidden />
+            {importing ? t("dashboard.importing") : t("dashboard.import")}
+          </button>
+
+          {/* Scrape History Button */}
+          <button
+            type="button"
+            onClick={() => {
+              fetchScrapeRuns();
+              setIsLogsModalOpen(true);
+            }}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            title={t("dashboard.scrapeHistoryTooltip")}
+          >
+            <History className="h-4 w-4" />
+          </button>
+
+          {/* Group Settings Button
+          <button
+            type="button"
+            onClick={openGroupModal}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 transition dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            title={t("dashboard.groupSettingsTooltip")}
+          >
+            <Settings className="h-4 w-4" />
+          </button>
+          */}
+
+          {/* Refresh Button */}
+          <button
+            type="button"
+            onClick={triggerRefresh}
+            disabled={refreshing || importing}
+            aria-busy={refreshing}
+            className={clsx(
+              "inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-600 dark:bg-white dark:text-zinc-900 px-3.5 text-xs font-medium text-white shadow-sm transition hover:bg-blue-700 dark:hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-70",
+              refreshing && "opacity-80"
+            )}
+          >
+            <RefreshCw className={clsx("h-3.5 w-3.5", refreshing && "animate-spin")} aria-hidden />
+            {refreshing ? t("dashboard.refreshing") : t("dashboard.refresh")}
+          </button>
+        </div>
       </div>
 
       {/* Action Statuses */}
@@ -893,7 +888,7 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
                           <button
                             type="button"
                             onClick={() => openSampleModal(sample)}
-                            className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-850 dark:hover:text-white transition"
+                            className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-white transition"
                             title={t("dashboard.editSampleTooltip")}
                           >
                             <Edit className="h-4 w-4" />
@@ -916,226 +911,137 @@ export const Dashboard = ({ initialGroup, initialData }: DashboardProps) => {
       )}
 
       {/* ====================================================== */}
-      {/* 1. DIALOG: CREATE/EDIT/DELETE SAMPLE                   */}
+      {/* 1. DIALOG: SAMPLE DETAILS (READ-ONLY CONSULTATION)     */}
       {/* ====================================================== */}
-      {isSampleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
+      {isSampleModalOpen && editingSample && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto backdrop-blur-xs">
           <div className="relative bg-white dark:bg-zinc-900 rounded-2xl shadow-xl w-full max-w-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col max-h-[90vh]">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800">
-              <h3 className="text-lg font-bold text-zinc-950 dark:text-white">
-                {editingSample ? t("admin.sampleModal.editTitle", { code: editingSample.projectCode }) : t("admin.sampleModal.addTitle")}
-              </h3>
+              <div>
+                <h3 className="text-lg font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+                  <span>{editingSample.projectCode}</span>
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
+                    {editingSample.haplogroup}
+                  </span>
+                </h3>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  {editingSample.participant ?? t("dashboard.hiddenParticipant")}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsSampleModalOpen(false)}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-white transition"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-white transition"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {/* Modal Content */}
-            <form onSubmit={handleSaveSample} className="flex-1 overflow-y-auto p-6 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    {t("admin.sampleModal.projectCode")}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={sampleProjectCode}
-                    onChange={(e) => setSampleProjectCode(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder={t("admin.sampleModal.projectCodePlaceholder")}
-                  />
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              {/* Key Details Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-850/50">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {t("dashboard.colParticipant")}
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">
+                    {editingSample.participant ?? t("dashboard.hiddenParticipant")}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    {t("admin.sampleModal.participant")}
-                  </label>
-                  <input
-                    type="text"
-                    value={sampleParticipant}
-                    onChange={(e) => setSampleParticipant(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder={t("admin.sampleModal.participantPlaceholder")}
-                  />
+
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-850/50">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {t("dashboard.colPaternalAncestor")}
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">
+                    {editingSample.paternalAncestor ?? "—"}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    {t("admin.sampleModal.paternalAncestor")}
-                  </label>
-                  <input
-                    type="text"
-                    value={samplePaternalAncestor}
-                    onChange={(e) => setSamplePaternalAncestor(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder={t("admin.sampleModal.paternalAncestorPlaceholder")}
-                  />
+
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-850/50">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {t("dashboard.colHaplogroup")}
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-blue-600 dark:text-blue-400">
+                    {editingSample.haplogroup}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    {t("admin.sampleModal.haplogroup")}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={sampleHaplogroup}
-                    onChange={(e) => setSampleHaplogroup(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder={t("admin.sampleModal.haplogroupPlaceholder")}
-                  />
+
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-850/50">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {t("dashboard.colHaploRoot")}
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">
+                    {editingSample.haplogroupRoot ?? "—"}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    {t("admin.sampleModal.haploRoot")}
-                  </label>
-                  <input
-                    type="text"
-                    value={sampleHaploRoot}
-                    onChange={(e) => setSampleHaploRoot(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder={t("admin.sampleModal.haploRootPlaceholder")}
-                  />
+
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-850/50">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {t("dashboard.colRegion")}
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">
+                    {editingSample.region ?? "—"}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
-                    {t("admin.sampleModal.region")}
-                  </label>
-                  <input
-                    type="text"
-                    value={sampleRegion}
-                    onChange={(e) => setSampleRegion(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm text-zinc-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500"
-                    placeholder={t("admin.sampleModal.regionPlaceholder")}
-                  />
+
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-850/50">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {t("dashboard.colLastUpdated")}
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">
+                    {formatDate(editingSample.updatedAt)}
+                  </div>
                 </div>
               </div>
 
               {/* STR Markers Subsection */}
               <div>
-                <h4 className="text-sm font-bold text-zinc-950 dark:text-white mb-3">
-                  {t("admin.sampleModal.strMarkersTitle")}
-                </h4>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                  {STANDARD_MARKERS.map((marker) => (
-                    <div key={marker}>
-                      <label className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mb-0.5">
-                        {marker}
-                      </label>
-                      <input
-                        type="text"
-                        value={sampleMarkers[marker] || ""}
-                        onChange={(e) =>
-                          setSampleMarkers((prev) => ({
-                            ...prev,
-                            [marker]: e.target.value
-                          }))
-                        }
-                        className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-transparent px-2 py-1 text-xs text-zinc-950 dark:text-white focus:outline-none focus:ring-1 focus:ring-zinc-500"
-                        placeholder="—"
-                      />
-                    </div>
-                  ))}
-                  {/* Render any non-standard markers current sample has */}
-                  {Object.keys(sampleMarkers)
-                    .filter((m) => !STANDARD_MARKERS.includes(m))
-                    .map((marker) => (
-                      <div key={marker} className="relative group">
-                        <label className="block text-[10px] font-bold text-indigo-500 dark:text-indigo-400 mb-0.5 flex justify-between items-center">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-sm font-bold text-zinc-950 dark:text-white">
+                    {t("admin.sampleModal.strMarkersTitle")}
+                  </h4>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    {Object.keys(editingSample.markers ?? {}).length} markers
+                  </span>
+                </div>
+
+                {Object.keys(editingSample.markers ?? {}).length > 0 ? (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                    {Object.entries(editingSample.markers).map(([marker, val]) => (
+                      <div
+                        key={marker}
+                        className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-2 text-center dark:border-zinc-800 dark:bg-zinc-950"
+                      >
+                        <div className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
                           {marker}
-                          <button
-                            type="button"
-                            onClick={() => removeMarker(marker)}
-                            className="text-rose-500 hover:text-rose-700 ml-1"
-                          >
-                            ×
-                          </button>
-                        </label>
-                        <input
-                          type="text"
-                          value={sampleMarkers[marker] || ""}
-                          onChange={(e) =>
-                            setSampleMarkers((prev) => ({
-                              ...prev,
-                              [marker]: e.target.value
-                            }))
-                          }
-                          className="w-full rounded border border-indigo-300 dark:border-indigo-800 bg-transparent px-2 py-1 text-xs text-zinc-950 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                        />
+                        </div>
+                        <div className="mt-0.5 text-xs font-semibold text-zinc-900 dark:text-white">
+                          {val}
+                        </div>
                       </div>
                     ))}
-                </div>
-
-                {/* Add Custom Marker Control */}
-                <div className="mt-4 flex gap-2 items-end">
-                  <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      {t("admin.sampleModal.newMarkerName")}
-                    </label>
-                    <input
-                      type="text"
-                      value={customMarkerName}
-                      onChange={(e) => setCustomMarkerName(e.target.value)}
-                      className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-transparent px-2 py-1 text-xs text-zinc-950 dark:text-white focus:outline-none"
-                      placeholder={t("admin.sampleModal.newMarkerNamePlaceholder")}
-                    />
                   </div>
-                  <div className="w-24">
-                    <label className="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mb-0.5">
-                      {t("admin.sampleModal.newMarkerValue")}
-                    </label>
-                    <input
-                      type="text"
-                      value={customMarkerValue}
-                      onChange={(e) => setCustomMarkerValue(e.target.value)}
-                      className="w-full rounded border border-zinc-300 dark:border-zinc-700 bg-transparent px-2 py-1 text-xs text-zinc-950 dark:text-white focus:outline-none"
-                      placeholder={t("admin.sampleModal.newMarkerValuePlaceholder")}
-                    />
+                ) : (
+                  <div className="text-center py-6 text-xs text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg">
+                    {t("dashboard.noMarkerData")}
                   </div>
-                  <button
-                    type="button"
-                    onClick={addCustomMarker}
-                    className="inline-flex h-7 items-center bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs px-3 rounded font-medium dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200"
-                  >
-                    {t("admin.sampleModal.addMarker")}
-                  </button>
-                </div>
+                )}
               </div>
+            </div>
 
-              {/* Modal Actions */}
-              <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-                <div>
-                  {editingSample && (
-                    <button
-                      type="button"
-                      onClick={handleDeleteSample}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      {t("admin.sampleModal.deleteSample")}
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsSampleModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 border border-zinc-200 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800 rounded-md"
-                  >
-                    {t("common.cancel")}
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-white dark:text-zinc-900 hover:bg-blue-700 dark:hover:bg-zinc-200 rounded-md shadow-sm"
-                  >
-                    {t("common.save")}
-                  </button>
-                </div>
-              </div>
-            </form>
+            {/* Modal Footer */}
+            <div className="px-6 py-4 border-t border-zinc-200 dark:border-zinc-800 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setIsSampleModalOpen(false)}
+                className="rounded-xl bg-zinc-900 hover:bg-zinc-800 px-5 py-2 text-sm font-medium text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-900 transition"
+              >
+                {t("common.close")}
+              </button>
+            </div>
           </div>
         </div>
       )}

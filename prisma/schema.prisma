@@ -11,6 +11,8 @@ enum GroupSlug {
   CHECHEN
   INGUSH
   TUSHIN
+  KHEVSUR
+  NAKHCHE
 }
 
 model GeneticGroup {

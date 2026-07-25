@@ -10,8 +10,12 @@ import { cn } from "@/lib/utils";
 // ============================================================================
 
 export interface GlobeMarker {
+  /** Real geographic coordinates (base / socle on the globe surface). */
   lat: number;
   lng: number;
+  /** Spread-out display coords for the flag image above the globe. Falls back to lat/lng. */
+  pinLat?: number;
+  pinLng?: number;
   src: string;
   label?: string;
   size?: number;
@@ -129,15 +133,19 @@ function Marker({
   const imageGroupRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
 
-  // Surface position (where the line starts)
+  // Surface position (where the base/socle sits on the globe)
   const surfacePosition = useMemo(() => {
     return latLngToVector3(marker.lat, marker.lng, radius * 1.001);
   }, [marker.lat, marker.lng, radius]);
 
-  // Top of the line (where the image is) - positioned further out to prevent going inside globe
+  // Top of the line (where the flag image sits).
+  // Uses pinLat/pinLng (real geographic coords) when provided,
+  // otherwise falls back to the display lat/lng.
+  const pinLat = marker.pinLat ?? marker.lat;
+  const pinLng = marker.pinLng ?? marker.lng;
   const topPosition = useMemo(() => {
-    return latLngToVector3(marker.lat, marker.lng, radius * 1.18);
-  }, [marker.lat, marker.lng, radius]);
+    return latLngToVector3(pinLat, pinLng, radius * 1.18);
+  }, [pinLat, pinLng, radius]);
 
   const lineHeight = topPosition.distanceTo(surfacePosition);
 
@@ -260,6 +268,55 @@ function RotatingGlobe({
   onMarkerHover,
 }: RotatingGlobeProps) {
   const groupRef = useRef<THREE.Group>(null);
+  const targetRotationRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Set initial rotation once on mount
+  React.useEffect(() => {
+    if (groupRef.current && config.initialRotation) {
+      groupRef.current.rotation.x = config.initialRotation.x;
+      groupRef.current.rotation.y = config.initialRotation.y;
+    }
+  }, [config.initialRotation]);
+
+  const handleMarkerClick = useCallback(
+    (marker: GlobeMarker) => {
+      // Calculate target rotation angles to bring (lat, lng) directly in front of the camera
+      const targetX = (marker.lat * Math.PI) / 180 * 0.5; // slight tilt for ergonomics
+      const targetY = -((marker.lng + 90) * Math.PI) / 180;
+      targetRotationRef.current = { x: targetX, y: targetY };
+      onMarkerClick?.(marker);
+    },
+    [onMarkerClick]
+  );
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+
+    if (targetRotationRef.current) {
+      const { x: targetX, y: targetY } = targetRotationRef.current;
+      const step = delta * 4;
+
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(
+        groupRef.current.rotation.x,
+        targetX,
+        step
+      );
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
+        targetY,
+        step
+      );
+
+      if (
+        Math.abs(groupRef.current.rotation.x - targetX) < 0.005 &&
+        Math.abs(groupRef.current.rotation.y - targetY) < 0.005
+      ) {
+        targetRotationRef.current = null;
+      }
+    } else if (config.autoRotateSpeed > 0) {
+      groupRef.current.rotation.y += delta * 0.1 * config.autoRotateSpeed;
+    }
+  });
 
   // Load Earth textures
   const [earthTexture, bumpTexture] = useTexture([
@@ -319,7 +376,7 @@ function RotatingGlobe({
           marker={marker}
           radius={config.radius}
           defaultSize={config.markerSize}
-          onClick={onMarkerClick}
+          onClick={handleMarkerClick}
           onHover={onMarkerHover}
         />
       ))}
@@ -400,7 +457,7 @@ function Scene({ markers, config, onMarkerClick, onMarkerHover }: SceneProps) {
 
   // Set initial camera position (pulled back to accommodate markers)
   React.useEffect(() => {
-    camera.position.set(0, 0, config.radius * 3.5);
+    camera.position.set(0, 0, config.radius * 3.1);
     camera.lookAt(0, 0, 0);
   }, [camera, config.radius]);
 

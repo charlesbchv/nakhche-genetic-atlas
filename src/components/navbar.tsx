@@ -35,10 +35,10 @@ export const Navbar = () => {
           <Image
             src="/assets/logo/logo.png"
             alt={t("site.name")}
-            width={48}
-            height={48}
+            width={58}
+            height={58}
             priority
-            className="h-12 w-12 rounded-full object-contain dark:bg-white/5"
+            className="h-14 w-14 rounded-full object-contain dark:bg-white/5"
           />
           <span className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
             {t("site.name")}

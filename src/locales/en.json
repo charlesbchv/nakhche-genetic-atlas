@@ -74,7 +74,7 @@
     "sourceLabel": "Source:",
     "sourceFtdna": "FamilyTreeDNA public project",
     "tableTitle": "Individual Samples",
-    "tableDescription": "Participant-level records. Click a row or the edit icon to update details, manage STR markers, or delete records.",
+    "tableDescription": "Participant-level Y-DNA records.",
     "searchPlaceholder": "Search by participant, ancestor, haplogroup, or region",
     "showingResults": "Showing {start}–{end} of {total}",
     "noSamples": "No samples to display.",
@@ -192,6 +192,10 @@
     "button": "☕ Buy me a coffee"
   },
   "groups": {
+    "nakhche": {
+      "title": "Nakhche Genetic Atlas (All Groups)",
+      "subtitle": "Combined Y-DNA dataset covering Chechen, Ingush, Tushin, and Khevsur lineages."
+    },
     "chechen": {
       "title": "Chechen (Noahcho) Project",
       "subtitle": "FamilyTreeDNA public Y-DNA project for Chechen participants."
@@ -202,7 +206,11 @@
     },
     "tushin": {
       "title": "Tushin (Batsbi) Project",
-      "subtitle": "Placeholder for Tushin/Batsbi lineage data pending public dataset availability."
+      "subtitle": "Lineage dataset for Tushin / Batsbi participants."
+    },
+    "khevsur": {
+      "title": "Khevsur Project",
+      "subtitle": "Lineage dataset for Khevsur participants."
     }
   },
   "site": {

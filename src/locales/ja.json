@@ -74,7 +74,7 @@
     "sourceLabel": "出典：",
     "sourceFtdna": "FamilyTreeDNA公開プロジェクト",
     "tableTitle": "個別サンプル",
-    "tableDescription": "参加者レベルの記録。行または編集アイコンをクリックして、詳細の更新、STRマーカーの管理、記録の削除を行います。",
+    "tableDescription": "参加者レベルのY-DNA記録。",
     "searchPlaceholder": "参加者、祖先、ハプログループ、地域で検索",
     "showingResults": "{total}件中 {start}–{end}件を表示",
     "noSamples": "表示するサンプルがありません。",
@@ -189,6 +189,10 @@
     "button": "☕ コーヒーを奢る"
   },
   "groups": {
+    "nakhche": {
+      "title": "ナフチェ遺伝子アトラス（全グループ）",
+      "subtitle": "チェチェン、イングーシ、トゥシン、ヘヴスルの系統をカバーする統合Y-DNAデータセット。"
+    },
     "chechen": {
       "title": "チェチェン (Noahcho) プロジェクト",
       "subtitle": "チェチェン人参加者のためのFamilyTreeDNA公開Y-DNAプロジェクト。"
@@ -199,7 +203,11 @@
     },
     "tushin": {
       "title": "トゥシン (Batsbi) プロジェクト",
-      "subtitle": "公開データセットの準備が整うまでのトゥシン/バツビ系統のプレースホルダー。"
+      "subtitle": "トゥシン参加者のための系統データセット。"
+    },
+    "khevsur": {
+      "title": "ヘヴスル プロジェクト",
+      "subtitle": "ヘヴスル参加者のための系統データセット。"
     }
   },
   "site": {

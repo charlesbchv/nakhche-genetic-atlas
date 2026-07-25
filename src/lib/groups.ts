@@ -1,4 +1,4 @@
-export type GroupSlug = "chechen" | "ingush" | "tushin";
+export type GroupSlug = "nakhche" | "chechen" | "ingush" | "tushin" | "khevsur";
 
 export type GroupDefinition = {
   slug: GroupSlug;
@@ -9,6 +9,14 @@ export type GroupDefinition = {
 };
 
 export const GROUPS: GroupDefinition[] = [
+  {
+    slug: "nakhche",
+    title: "Nakhche Genetic Atlas (All Groups)",
+    subtitle:
+      "Combined Y-DNA dataset covering Chechen, Ingush, Tushin, and Khevsur lineages.",
+    sourceUrl: "https://www.familytreedna.com/public/",
+    flag: "/assets/logo/logo.png"
+  },
   {
     slug: "chechen",
     title: "Chechen (Noahcho) Project",
@@ -29,9 +37,17 @@ export const GROUPS: GroupDefinition[] = [
     slug: "tushin",
     title: "Tushin (Batsbi) Project",
     subtitle:
-      "Placeholder for Tushin/Batsbi lineage data pending public dataset availability.",
+      "Lineage dataset for Tushin / Batsbi participants.",
     sourceUrl: "https://www.familytreedna.com/public/",
-    flag: "/assets/flags/tushin.svg"
+    flag: "/assets/flags/batsbi.jpg"
+  },
+  {
+    slug: "khevsur",
+    title: "Khevsur Project",
+    subtitle:
+      "Lineage dataset for Khevsur participants.",
+    sourceUrl: "https://www.familytreedna.com/public/",
+    flag: "/assets/logo/logo.png"
   }
 ];
 
